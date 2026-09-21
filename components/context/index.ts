@@ -45,4 +45,5 @@ export type {
   HexoListHelpers,
   HexoMiscHelpers,
   HexoTemplateHelpers,
+  HexoI18nHelpers,
 } from "./HexoContext.d";

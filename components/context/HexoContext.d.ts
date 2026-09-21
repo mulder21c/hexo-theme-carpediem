@@ -730,6 +730,22 @@ export interface HexoTemplateHelpers {
 }
 
 /**
+ * Internationalization helper functions.
+ */
+export interface HexoI18nHelpers {
+  /**
+   * Translates a language key.
+   * Extra arguments are interpolated with printf-style placeholders.
+   */
+  __: (key: string, ...args: unknown[]) => string;
+  /**
+   * Translates a language key with pluralization.
+   * Extra arguments are interpolated with printf-style placeholders.
+   */
+  _p: (key: string, number: number, ...args: unknown[]) => string;
+}
+
+/**
  * All Hexo helper functions combined.
  */
 export type HexoHelpers = HexoUrlHelpers &
@@ -739,7 +755,8 @@ export type HexoHelpers = HexoUrlHelpers &
   HexoDateHelpers &
   HexoListHelpers &
   HexoMiscHelpers &
-  HexoTemplateHelpers;
+  HexoTemplateHelpers &
+  HexoI18nHelpers;
 
 /**
  * Complete Hexo context value passed from renderer.

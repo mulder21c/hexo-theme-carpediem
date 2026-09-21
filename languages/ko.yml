@@ -1,0 +1,14 @@
+index:
+  settings:
+    title: 설정
+    fontsize: 글꼴 크기
+    theme: 테마
+    options:
+      fontsize:
+        small: 작음
+        normal: 보통
+        large: 큼
+      theme:
+        light: 밝음
+        dark: 어두움
+        system: 시스템

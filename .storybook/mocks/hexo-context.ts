@@ -13,6 +13,8 @@ const mockHexoLog = {
   debug: (...args: unknown[]) => console.debug("[hexoLog]", ...args),
 };
 
+const mockPageMoment = new Date("2026-01-01T00:00:00.000Z") as unknown as moment.Moment;
+
 export const mockHexoContext: HexoContextValue = {
   // Site data
   site: {
@@ -20,6 +22,7 @@ export const mockHexoContext: HexoContextValue = {
     pages: [],
     categories: [],
     tags: [],
+    data: {},
     hexoLog: mockHexoLog,
   },
 
@@ -27,8 +30,15 @@ export const mockHexoContext: HexoContextValue = {
   page: {
     title: "Storybook Page",
     description: "A page rendered in Storybook",
+    date: mockPageMoment,
+    updated: mockPageMoment,
+    comments: false,
+    layout: "page",
     content: "",
+    source: "index.md",
     path: "/",
+    raw: "",
+    full_source: "source/index.md",
     permalink: `${originUrl}/`,
   },
 
@@ -43,14 +53,73 @@ export const mockHexoContext: HexoContextValue = {
     url: originUrl,
     root: "/",
     permalink: ":year/:month/:day/:title/",
+    permalink_defaults: {},
+    pretty_urls: {
+      trailing_index: true,
+      trailing_html: true,
+    },
+    source_dir: "source",
+    public_dir: "public",
+    tag_dir: "tags",
+    archive_dir: "archives",
+    category_dir: "categories",
+    code_dir: "downloads/code",
+    i18n_dir: ":lang",
+    skip_render: [],
+    new_post_name: ":title.md",
+    default_layout: "post",
+    titlecase: false,
+    external_link: {
+      enable: true,
+      field: "site",
+      exclude: [],
+    },
+    filename_case: 0,
+    render_drafts: false,
+    post_asset_folder: false,
+    relative_link: false,
+    future: true,
+    syntax_highlighter: "highlight.js",
+    highlight: {
+      auto_detect: false,
+      line_number: "true",
+      tab_replace: "",
+      wrap: true,
+      exclude_languages: [],
+      language_attr: false,
+      hljs: false,
+      line_threshold: 0,
+      first_line_number: "inline",
+      strip_indent: true,
+    },
+    prismjs: {
+      preprocess: true,
+      line_number: true,
+      tab_replace: "",
+      exclude_languages: [],
+      strip_indent: true,
+    },
+    use_filename_as_post_title: false,
+    default_category: "uncategorized",
+    category_map: {},
+    tag_map: {},
+    date_format: "YYYY-MM-DD",
+    time_format: "HH:mm:ss",
+    updated_option: "mtime",
+    per_page: 10,
+    pagination_dir: "page",
+    theme: "carpediem",
+    server: {
+      cache: false,
+    },
+    deploy: { type: "" },
+    ignore: [],
+    meta_generator: true,
   },
 
   // Theme configuration
   theme: {},
 
-  // Current path and URL
-  path: "/",
-  url: `{originUrl}/`,
   hexoLog: mockHexoLog,
 
   // URL helpers
@@ -158,4 +227,8 @@ export const mockHexoContext: HexoContextValue = {
   // Template helpers
   partial: () => "",
   fragment_cache: (_id: string, fn: () => string) => fn(),
+
+  // i18n helpers
+  __: (key: string) => key,
+  _p: (key: string) => key,
 };

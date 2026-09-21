@@ -1,0 +1,14 @@
+index:
+  settings:
+    title: Settings
+    fontsize: Font Size
+    theme: Theme
+    options:
+      fontsize:
+        small: Small
+        normal: Normal
+        large: Large
+      theme:
+        light: Light
+        dark: Dark
+        system: System

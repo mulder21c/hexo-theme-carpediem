@@ -1,0 +1,23 @@
+@use "@source/css/helpers/mixins" as *;
+
+.settings {
+  &__title {
+    margin-bottom: var(--spacing-3xl);
+    color: var(--text-primary);
+
+    @include typo("lg", 700);
+  }
+
+  &__item {
+    &:not(:last-child) {
+      margin-bottom: var(--spacing-3xl);
+    }
+  }
+
+  &__subtitle {
+    margin-bottom: var(--spacing-md);
+    color: var(--text-primary);
+
+    @include typo("md", 500);
+  }
+}
