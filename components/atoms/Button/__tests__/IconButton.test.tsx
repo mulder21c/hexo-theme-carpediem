@@ -1,21 +1,19 @@
+import Icon from "@components/atoms/Icon";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import IconButton from "../IconButton";
 
-vi.mock("feather-icons-react", () => {
-  function MockFeatherIcon({ icon, className }: { icon: string; className?: string }) {
-    return <svg data-testid="feather-icon" data-icon={icon} className={className} />;
-  }
-
-  return { default: MockFeatherIcon };
-});
+function iconGlyph(name: IconName) {
+  const { container } = render(<Icon icon={name} />);
+  return container.querySelector("svg")?.innerHTML;
+}
 
 describe("IconButton", () => {
   it("renders with default button/icon/tooltip settings when optional props are omitted", () => {
-    render(<IconButton icon="plus" label="Add item" />);
+    render(<IconButton icon="FiPlus" label="Add item" />);
 
     const button = screen.getByRole("button", { name: "Add item" });
-    const icon = screen.getByTestId("feather-icon");
+    const icon = button.querySelector("svg");
     const tooltip = screen.getByRole("tooltip", { hidden: true });
 
     expect(button).toHaveAttribute("type", "button");
@@ -25,7 +23,7 @@ describe("IconButton", () => {
     expect(button).toHaveClass("btn--primary");
     expect(button).toHaveClass("btn-icon--medium");
 
-    expect(icon).toHaveAttribute("data-icon", "plus");
+    expect(icon?.innerHTML).toBe(iconGlyph("FiPlus"));
     expect(icon).toHaveClass("btn-icon__icon");
     expect(icon).toHaveClass("btn-icon__icon--medium");
 
@@ -61,7 +59,7 @@ describe("IconButton", () => {
     ({ variant, color, size, expectedClasses }) => {
       render(
         <IconButton
-          icon="plus"
+          icon="FiPlus"
           label="Combo item"
           variant={variant}
           color={color}
@@ -85,7 +83,7 @@ describe("IconButton", () => {
         color="secondary"
         size="large"
         stroke="bold"
-        icon="x"
+        icon="FiX"
         label="Close menu"
         placement="left"
         alignment="end"
@@ -94,7 +92,7 @@ describe("IconButton", () => {
     );
 
     const button = screen.getByRole("button", { name: "Close menu" });
-    const icon = screen.getByTestId("feather-icon");
+    const icon = button.querySelector("svg");
     const tooltip = screen.getByRole("tooltip", { hidden: true });
     const container = button.closest(".tooltip__container");
 
@@ -106,7 +104,7 @@ describe("IconButton", () => {
     expect(button).not.toHaveClass("custom-class");
     expect(container).toHaveClass("custom-class");
 
-    expect(icon).toHaveAttribute("data-icon", "x");
+    expect(icon?.innerHTML).toBe(iconGlyph("FiX"));
     expect(icon).toHaveClass("btn-icon__icon--bold");
 
     expect(tooltip).toHaveTextContent("Close menu");
@@ -121,7 +119,7 @@ describe("IconButton", () => {
 
     render(
       <IconButton
-        icon="plus"
+        icon="FiPlus"
         label="Add item"
         variant="contained"
         color="primary"
@@ -146,7 +144,7 @@ describe("IconButton", () => {
 
     render(
       <IconButton
-        icon="plus"
+        icon="FiPlus"
         label="Disabled item"
         variant="contained"
         color="primary"

@@ -1,6 +1,6 @@
+import Icon from "@components/atoms/Icon";
 import Tooltip from "@components/atoms/Tooltip";
 import classNames from "classnames/bind";
-import FeatherIcon from "feather-icons-react";
 import { useId } from "react";
 import styles from "./index.module.scss";
 import type { IconButtonProps } from "./type";
@@ -46,10 +46,9 @@ function IconButton({
           )}
           {...props}
         >
-          <FeatherIcon
+          <Icon
             icon={icon}
-            width={undefined}
-            height={undefined}
+            size={undefined}
             className={cx("btn-icon__icon", { [`btn-icon__icon--${stroke}`]: stroke })}
           />
         </button>

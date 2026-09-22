@@ -72,7 +72,7 @@ const meta: Meta<typeof IconButton> = {
     variant: "contained",
     color: "primary",
     stroke: "medium",
-    icon: "activity",
+    icon: "FiActivity",
     placement: "top",
     alignment: "center",
   },

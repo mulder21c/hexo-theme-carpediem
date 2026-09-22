@@ -1,5 +1,4 @@
 import type { TooltipConfig } from "@components/atoms/Tooltip/type";
-import type { FeatherIconName } from "feather-icons-react";
 
 export type ButtonVariant = "contained" | "outlined";
 export type IconButtonVariant = ButtonVariant | "ghost";
@@ -55,7 +54,7 @@ export interface IconButtonProps
    * @example
    * <IconButton icon="plus">Plus Button</IconButton>
    */
-  icon: FeatherIconName;
+  icon: IconName;
   /**
    * Icon stroke thickness
    */
