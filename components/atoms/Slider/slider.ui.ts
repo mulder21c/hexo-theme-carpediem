@@ -59,12 +59,7 @@ const PASSIVE_LISTENER_OPTIONS = {
 } as const;
 
 type ManagerState =
-  | "unowned"
-  | "initializing"
-  | "live"
-  | "destroying"
-  | "cleanup-pending"
-  | "destroyed";
+  "unowned" | "initializing" | "live" | "destroying" | "cleanup-pending" | "destroyed";
 
 interface CleanupEntry {
   readonly run: () => void;

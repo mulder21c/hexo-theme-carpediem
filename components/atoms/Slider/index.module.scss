@@ -11,7 +11,6 @@
     width: 100%;
     min-width: 0;
     min-height: var(--slider-hit-size);
-    padding-inline: calc(var(--slider-thumb-size) / 2);
     color: var(--slider-label);
 
     &--small {
