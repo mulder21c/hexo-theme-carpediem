@@ -11,7 +11,7 @@ Add a new SSR-safe `TextField` atom component that exposes only the supported te
 ## Technical Context
 
 **Language/Version**: TypeScript 5.x with React 19.x JSX  
-**Primary Dependencies**: React 19.x, classnames, feather-icons-react, SCSS Modules, HexoContext logger  
+**Primary Dependencies**: React 19.x, classnames, react-icons, SCSS Modules, HexoContext logger  
 **Storage**: N/A  
 **Testing**: Vitest, Testing Library, Storybook stories, ESLint, Stylelint, Prettier, TypeScript typecheck  
 **Target Platform**: Hexo SSR theme rendered through React server-side output and reviewed in Storybook  

@@ -1,36 +1,34 @@
+import { expect, within } from "storybook/test";
 import dedent from "ts-dedent";
 import TextField from "./index";
 import type { TextFieldSize, TextFieldType } from "./type";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import type { FeatherIconName } from "feather-icons-react";
 
 const textFieldTypes: TextFieldType[] = ["text", "password", "search", "url", "email"];
 const textFieldSizes: TextFieldSize[] = ["small", "medium", "large"];
-const featherIconNames = [
-  "search",
-  "mail",
-  "lock",
-  "user",
-  "key",
-  "link",
-  "globe",
-  "phone",
-  "calendar",
-  "map-pin",
-  "tag",
-  "hash",
-  "edit",
-  "eye",
-  "eye-off",
-  "alert-circle",
-  "check-circle",
-  "x-circle",
-  "info",
-  "settings",
-] satisfies FeatherIconName[];
-const featherIconOptions = [undefined, ...featherIconNames] satisfies Array<
-  FeatherIconName | undefined
->;
+const iconNames = [
+  "FiSearch",
+  "FiMail",
+  "FiLock",
+  "FiUser",
+  "FiKey",
+  "FiLink",
+  "FiGlobe",
+  "FiPhone",
+  "FiCalendar",
+  "FiMapPin",
+  "FiTag",
+  "FiHash",
+  "FiEdit",
+  "FiEye",
+  "FiEyeOff",
+  "FiAlertCircle",
+  "FiCheckCircle",
+  "FiXCircle",
+  "FiInfo",
+  "FiSettings",
+] satisfies IconName[];
+const iconOptions = [undefined, ...iconNames] satisfies Array<IconName | undefined>;
 
 const meta: Meta<typeof TextField> = {
   title: "Atoms/TextField",
@@ -59,7 +57,7 @@ const meta: Meta<typeof TextField> = {
     },
     icon: {
       control: "select",
-      options: featherIconOptions,
+      options: iconOptions,
       table: {
         category: "Content",
       },
@@ -127,7 +125,7 @@ const meta: Meta<typeof TextField> = {
     docs: {
       description: {
         component: dedent`
-          Renders a single-line text input: a native \`<input>\` inside a styled \`inline-flex\` wrapper with optional leading Feather icon, \`outlined\` or \`underlined\` chrome, and \`small\` / \`medium\` / \`large\` sizes. This atom does not render a visible label—compose \`<label htmlFor>\`, \`aria-label\`, or \`aria-labelledby\` in the parent.
+          Renders a single-line text input: a native \`<input>\` inside a styled \`inline-flex\` wrapper with optional leading \`react-icons\` icon, \`outlined\` or \`underlined\` chrome, and \`small\` / \`medium\` / \`large\` sizes. This atom does not render a visible label—compose \`<label htmlFor>\`, \`aria-label\`, or \`aria-labelledby\` in the parent.
 
           ## ✨ Key Features
 
@@ -196,7 +194,7 @@ export const Default: Story = {
 export const WithIcon: Story = {
   args: {
     type: "search",
-    icon: "search",
+    icon: "FiSearch",
     placeholder: "Search posts",
     "aria-label": "Search posts",
   },
@@ -204,9 +202,20 @@ export const WithIcon: Story = {
     docs: {
       description: {
         story:
-          "TextField with a decorative leading Feather icon inside the input boundary.",
+          "TextField with a decorative leading react-icons icon inside the input boundary.",
       },
     },
+  },
+  play: async ({ canvasElement }) => {
+    const input = within(canvasElement).getByRole("searchbox", {
+      name: "Search posts",
+    });
+    const icon = input.parentElement?.querySelector("svg");
+
+    await expect(icon).toBeInTheDocument();
+    await expect(icon).toHaveAttribute("aria-hidden", "true");
+    await expect(icon).toHaveAttribute("focusable", "false");
+    await expect(input.parentElement?.firstElementChild).toBe(icon);
   },
 };
 

@@ -30,10 +30,42 @@ import * as ti from "react-icons/ti";
 import * as vsc from "react-icons/vsc";
 import * as wi from "react-icons/wi";
 
+type IconRegistry = typeof ai &
+  typeof bi &
+  typeof bs &
+  typeof cg &
+  typeof ci &
+  typeof di &
+  typeof fa &
+  typeof fa6 &
+  typeof fc &
+  typeof fi &
+  typeof gi &
+  typeof go &
+  typeof gr &
+  typeof hi &
+  typeof hi2 &
+  typeof im &
+  typeof io &
+  typeof io5 &
+  typeof lia &
+  typeof lu &
+  typeof md &
+  typeof pi &
+  typeof ri &
+  typeof rx &
+  typeof si &
+  typeof sl &
+  typeof tb &
+  typeof tfi &
+  typeof ti &
+  typeof vsc &
+  typeof wi;
+
 /**
  * Every react-icons export. Later packs override a shared export name.
  */
-export const icons = {
+export const icons: IconRegistry = {
   ...ai,
   ...bi,
   ...bs,

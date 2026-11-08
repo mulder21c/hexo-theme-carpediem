@@ -9,7 +9,7 @@
 - Storybook
 - ESLint + Stylelint + Prettier
 - Hexo
-- Runtime dependencies: `classnames`, `feather-icons-react`
+- Runtime dependencies: `classnames`, `react-icons`
 - Node.js 20+ (package type is CommonJS)
 
 ## Directory Structure

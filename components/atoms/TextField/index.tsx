@@ -1,6 +1,6 @@
+import Icon from "@components/atoms/Icon";
 import { useHexo } from "@context/HexoContext";
 import classNames from "classnames/bind";
-import FeatherIcon from "feather-icons-react";
 import styles from "./index.module.scss";
 import type { TextFieldProps } from "./type.d.ts";
 
@@ -44,7 +44,7 @@ function TextField({
     >
       <span className={cx("textfield__field")}>
         {icon ? (
-          <FeatherIcon
+          <Icon
             icon={icon}
             aria-hidden="true"
             focusable="false"

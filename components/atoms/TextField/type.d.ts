@@ -1,5 +1,3 @@
-import type { FeatherIconName } from "feather-icons-react";
-
 export type TextFieldType = "text" | "password" | "search" | "url" | "email";
 export type TextFieldVariant = "outlined" | "underlined";
 export type TextFieldSize = "small" | "medium" | "large";
@@ -21,9 +19,9 @@ export interface TextFieldProps extends Omit<
    */
   size?: TextFieldSize;
   /**
-   * Optional decorative leading Feather icon.
+   * Optional decorative leading react-icons export name.
    */
-  icon?: FeatherIconName;
+  icon?: IconName;
   /**
    * Additional CSS classes for the root wrapper.
    */

@@ -28,8 +28,8 @@ This repository builds a React 19 + TypeScript SSR theme for Hexo blogs.
 - Node.js 20+ CommonJS, Hexo 8.1.1 capability-based extension API, existing `terser` 5.44.1, Node `fs`/`path`/`vm`; theme source file and generated static output only with no persistent state (003-prepair-js-minification)
 
 - TypeScript 5.9.3, React/React DOM 19.2.1 JSX, Node.js 20+, ES2020 target + React, React DOM server rendering, classnames, native DOM/Pointer Events/Form APIs; no new runtime dependency (002-slider-component)
-- TypeScript 5.x with React 19.x JSX + React 19.x, classnames, feather-icons-react, SCSS Modules, HexoContext logger (001-textfield-component)
+- TypeScript 5.x with React 19.x JSX + React 19.x, classnames, react-icons, SCSS Modules, HexoContext logger (001-textfield-component)
 
 ## Recent Changes
 
-- 001-textfield-component: Added TypeScript 5.x with React 19.x JSX + React 19.x, classnames, feather-icons-react, SCSS Modules, HexoContext logger
+- 001-textfield-component: Added TypeScript 5.x with React 19.x JSX + React 19.x, classnames, react-icons, SCSS Modules, HexoContext logger

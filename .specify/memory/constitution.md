@@ -205,7 +205,7 @@ prevents scope creep within a task.
 - **Styling**: SCSS with CSS Modules (`*.module.scss`);
   PostCSS with Autoprefixer and cssnano for production.
 - **Production dependencies** are limited to: `react`,
-  `react-dom`, `classnames`, `feather-icons-react`. Adding
+  `react-dom`, `classnames`, `react-icons`. Adding
   new runtime dependencies requires explicit justification.
 - **Module system**: CommonJS (`"type": "commonjs"`) for Hexo
   compatibility; ESNext modules within TypeScript source via

@@ -1,4 +1,6 @@
 import { render, screen } from "@testing-library/react";
+import { FaSearch } from "react-icons/fa";
+import { FiMail, FiSearch } from "react-icons/fi";
 import TextField from "../index";
 
 const { mockWarn } = vi.hoisted(() => ({
@@ -11,28 +13,6 @@ vi.mock("@context/HexoContext", () => ({
       warn: mockWarn,
     },
   }),
-}));
-
-vi.mock("feather-icons-react", () => ({
-  default: ({
-    icon,
-    className,
-    "aria-hidden": ariaHidden,
-    focusable,
-  }: {
-    icon: string;
-    className?: string;
-    "aria-hidden"?: React.SVGProps<SVGSVGElement>["aria-hidden"];
-    focusable?: React.SVGProps<SVGSVGElement>["focusable"];
-  }) => (
-    <svg
-      data-testid="feather-icon"
-      data-icon={icon}
-      aria-hidden={ariaHidden}
-      focusable={focusable}
-      className={className}
-    />
-  ),
 }));
 
 const getTextFieldRoot = (input: HTMLElement): Element | null =>
@@ -209,20 +189,29 @@ describe("TextField", () => {
     expect(input).toHaveFocus();
   });
 
-  it("renders a decorative leading Feather icon before the input", () => {
-    render(<TextField aria-label="Search field" icon="search" placeholder="Search" />);
+  it.each([
+    { name: "FiSearch" as const, component: FiSearch },
+    { name: "FiMail" as const, component: FiMail },
+    { name: "FaSearch" as const, component: FaSearch },
+  ])(
+    "renders $name as a decorative leading icon before the input",
+    ({ name, component: ExpectedIcon }) => {
+      render(<TextField aria-label="Search field" icon={name} placeholder="Search" />);
+      const { container: expectedContainer } = render(<ExpectedIcon />);
 
-    const input = screen.getByLabelText("Search field");
-    const icon = screen.getByTestId("feather-icon");
-    const field = input.closest(".textfield__field");
+      const input = screen.getByLabelText("Search field");
+      const field = input.closest(".textfield__field");
+      const icon = field?.querySelector("svg");
 
-    expect(icon).toHaveAttribute("data-icon", "search");
-    expect(icon).toHaveAttribute("aria-hidden", "true");
-    expect(icon).toHaveAttribute("focusable", "false");
-    expect(icon).toHaveClass("textfield__icon");
-    expect(field?.firstElementChild).toBe(icon);
-    expect(input).toHaveAttribute("placeholder", "Search");
-  });
+      expect(icon).toBeInTheDocument();
+      expect(icon?.innerHTML).toBe(expectedContainer.querySelector("svg")?.innerHTML);
+      expect(icon).toHaveAttribute("aria-hidden", "true");
+      expect(icon).toHaveAttribute("focusable", "false");
+      expect(icon).toHaveClass("textfield__icon");
+      expect(field?.firstElementChild).toBe(icon);
+      expect(input).toHaveAttribute("placeholder", "Search");
+    },
+  );
 
   it("applies icon class only when a leading icon is present", () => {
     const { rerender } = render(<TextField aria-label="Without icon" />);
@@ -230,8 +219,11 @@ describe("TextField", () => {
     expect(getTextFieldRoot(screen.getByLabelText("Without icon"))).not.toHaveClass(
       "textfield--with-icon",
     );
+    expect(
+      getTextFieldRoot(screen.getByLabelText("Without icon"))?.querySelector("svg"),
+    ).toBeNull();
 
-    rerender(<TextField aria-label="With icon" icon="mail" />);
+    rerender(<TextField aria-label="With icon" icon="FiMail" />);
 
     expect(getTextFieldRoot(screen.getByLabelText("With icon"))).toHaveClass(
       "textfield--with-icon",
@@ -246,7 +238,7 @@ describe("TextField", () => {
     render(
       <TextField
         aria-label={`${variant} ${size} icon field`}
-        icon="search"
+        icon="FiSearch"
         variant={variant}
         size={size}
       />,
@@ -259,7 +251,7 @@ describe("TextField", () => {
     expect(root).toHaveClass(`textfield--${variant}`);
     expect(root).toHaveClass(`textfield--${size}`);
     expect(root).toHaveClass("textfield--with-icon");
-    expect(field).toContainElement(screen.getByTestId("feather-icon"));
+    expect(field?.querySelector("svg")).toBeInTheDocument();
     expect(field).toContainElement(input);
   });
 });
