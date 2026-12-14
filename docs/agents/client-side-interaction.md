@@ -52,7 +52,7 @@ These rules apply to interaction behavior shipped with the Hexo production theme
 - Do not accept arbitrary CSS selectors. ID strings and `data-component` attribute selectors are distinct target forms.
 - `initialize` must return without work when `document` is unavailable so SSR evaluation remains safe.
 - After successful registration, calling `initialize` with the same component element is a no-op. Calling it with a different component element must throw an error without changing the existing registration.
-- If initialization fails before registration, a later `initialize` call may retry with the same or a different target.
+- If a new registration attempt fails, roll back that attempt without changing any existing registration. A later `initialize` call may retry with the same or a different target when the manager is not already registered or destroyed.
 - After `destroy()`, `initialize` must throw; consumers must create a new manager instance.
 - The manager owns the resolved component element and stores its normalized configuration, element references, and non-native or derived runtime state in manager-owned memory.
 - Manager initialization (`initialize`) and component registration are separate responsibilities. Private methods may discover, validate, register, and release the owned component.
@@ -73,34 +73,36 @@ Do not add new `data-*` attributes by default. Express the contract with these m
 3. Accessibility relationships such as `aria-controls`, `aria-describedby`, and `aria-labelledby`
 4. Native live state exposed through DOM properties such as `checked`, `selected`, `hidden`, and `disabled`
 
-Use `data-*` only as a transient bootstrap channel between SSR markup and `*.ui.ts`. Because production React renders only the initial markup, SSR may encode the information that the client manager needs to register an element, understand its client-runtime role, and load its static options.
+Use component-owned `data-*` only as a transient bootstrap channel between SSR markup and `*.ui.ts`. Because production React renders only the initial markup, SSR may encode the information that the client manager needs to register an element, understand its client-runtime role, and load its static options.
+
+Define the complete bootstrap contract for each component: list every component-owned bootstrap attribute and the root, related, or child elements on which it may appear, including optional attributes. This contract covers all attributes emitted for initialization, even if a manager does not read a particular attribute. Do not leave an emitted attribute outside the contract merely because it was not consumed or because it was used for styling.
 
 Initialization must complete the following handoff in order:
 
 1. Resolve exactly one component element from the target passed to `initialize` (component `Element`, element `id`, or `data-component` attribute selector).
-2. Read and preserve the exact original names, presence, and values of every bootstrap attribute that will be removed.
+2. Preserve the exact original presence and values of every attribute in the complete bootstrap contract.
 3. Validate the complete bootstrap contract.
 4. Resolve related and child elements through initialization-only hooks.
 5. Store normalized configuration and resolved element references in manager-owned memory.
-6. Register the component instance.
-7. After registration succeeds, remove every consumed bootstrap attribute from the root and related elements.
+6. Register the component instance and complete all required interaction setup, including event listeners and observers.
+7. After registration and interaction setup succeed, remove every present attribute in the bootstrap contract from the root and all related or child elements, whether or not it was read.
 
-After this handoff, manager-owned memory is the source of truth. Runtime behavior must not read the removed attributes again or write changing state back to `data-*`. If any step before successful registration fails, leave the complete bootstrap contract in place so initialization can be diagnosed or retried.
+After this handoff, manager-owned memory is the source of truth. Runtime behavior must not read the removed attributes again or write changing state back to `data-*`. If any step of a new registration attempt fails, including interaction setup or attribute removal, undo that attempt's partial setup: release its resources and ownership, restore its manager-owned DOM changes and the exact bootstrap contract, and allow a later retry without disturbing any existing registration.
 
 Removal applies only to the live DOM after successful initialization. Bootstrap values remain observable in the initial HTML response, page source, network tools, or before initialization completes, so `data-*` must not contain secrets or sensitive data.
 
-Attributes that must remain after registration are not part of the bootstrap contract. A feature that requires persistent metadata must define a separate feature-specific contract for its ownership and lifecycle.
+Preserve `data-*` attributes owned by the caller or other features, including attributes on authored content. Do not remove all `data-*` attributes indiscriminately. Component-owned bootstrap attributes cannot be retained as persistent metadata; use another appropriate representation for information needed after initialization.
 
 When using `data-*` as a bootstrap contract, apply these constraints:
 
 - Use them only for registration targets, static options, client-runtime element roles, and initialization-only relationship or child hooks.
 - DOM selector APIs such as `querySelector()` may use bootstrap attributes only in manager-owned discovery and registration paths invoked by `initialize`.
-- Do not use bootstrap attributes in stylesheet selectors or `attr()`-based styling.
+- Do not use `data-*` attributes in stylesheet selectors or `attr()`-based styling. See [SCSS and Theme Workflow](./scss-and-theme-workflow.md).
 - Keep value domains aligned with the component public types.
 - Treat values as untrusted input and validate them before copying them into memory or acting on them.
-- Remove every consumed bootstrap attribute after successful registration, including attributes used only to resolve related or child elements.
+- Remove every present bootstrap attribute after registration and interaction setup succeed, including attributes used only to resolve related or child elements and attributes that were not read.
 - Store normalized values and resolved element references in manager-owned memory instead of querying the bootstrap attributes again.
-- If registration fails, leave the complete bootstrap contract in place.
+- If a new registration attempt fails at any point, restore its complete bootstrap contract and roll back its partial setup.
 - Restore the exact original presence and values of all removed bootstrap attributes, along with other initial DOM state, in `destroy()` so the element can be initialized again.
 - Do not use bootstrap attributes for runtime state.
 - Do not emit production-irrelevant attributes such as `data-testid` in production HTML.

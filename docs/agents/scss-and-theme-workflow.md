@@ -2,12 +2,20 @@
 
 ## Scope
 
-These rules apply to `*.scss` files in component/layout modules and global theme styles.
+These rules apply to first-party component, layout, and global theme styles. The selector rules also apply to first-party `*.css`, `*.sass`, and `*.less` files; generated and third-party files are outside their scope.
 
 ## CSS Modules and class naming
 
 - Use one BEM block per module (`block`, `block__element`, `block--modifier`,`block__element--modifier`,), nested with Sass `&` from the block root.
 - Strings passed to `classNames.bind(styles)` in TSX must match the class selectors defined in that module stylesheet.
+
+## Attribute Selectors and Runtime Styling
+
+- Do not use any `data-*` attribute in stylesheet selectors, including selectors nested in `:is()`, `:not()`, or `:has()`. Do not use `attr()` to derive style values from `data-*` attributes.
+- Express static appearance with CSS Modules classes. For runtime-only values such as position or animation, use inline styles or CSS custom properties. Follow the restrictions on runtime `classList` usage in [Client-Side Interaction](./client-side-interaction.md).
+- Native and ARIA state may drive styling when the attributes express their actual semantics. Never add or change ARIA solely as a styling hook.
+- JavaScript may use bootstrap `data-*` attributes for initialization-only DOM discovery as specified in [Client-Side Interaction](./client-side-interaction.md); this does not permit their use in stylesheets.
+- Ensure the intended initial appearance works in SSR output without JavaScript and remains correct after bootstrap attributes are removed.
 
 ## Color Token Source of Truth
 
