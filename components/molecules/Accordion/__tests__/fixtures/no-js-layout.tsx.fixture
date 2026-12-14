@@ -1,0 +1,51 @@
+import Accordion from "../components/molecules/Accordion";
+
+export default function AccordionFixture() {
+  return (
+    <html lang="en">
+      <head>
+        <link rel="stylesheet" href="/css/index.css" />
+      </head>
+      <body>
+        <Accordion id="interaction">
+          <Accordion.Item>
+            <Accordion.Header>Closed question</Accordion.Header>
+            <Accordion.Panel>Closed answer</Accordion.Panel>
+          </Accordion.Item>
+          <Accordion.Item defaultOpen>
+            <Accordion.Header>Open question</Accordion.Header>
+            <Accordion.Panel>Open answer</Accordion.Panel>
+          </Accordion.Item>
+        </Accordion>
+        {(["outlined", "filled"] as const).map((variant) => (
+          <Accordion key={variant} id={`static-${variant}`} variant={variant}>
+            <Accordion.Group>
+              <Accordion.Item>
+                <Accordion.Header>Group first</Accordion.Header>
+                <Accordion.Panel />
+              </Accordion.Item>
+              <Accordion.Item defaultOpen>
+                <Accordion.Header>Group second</Accordion.Header>
+                <Accordion.Panel />
+              </Accordion.Item>
+            </Accordion.Group>
+            <Accordion.Item>
+              <Accordion.Header>Independent last</Accordion.Header>
+              <Accordion.Panel />
+            </Accordion.Item>
+          </Accordion>
+        ))}
+        <script src="/js/ui.js"></script>
+        <script dangerouslySetInnerHTML={{ __html: `
+          document.addEventListener("DOMContentLoaded", function () {
+            var root = document.querySelector('[data-component="accordion"]');
+            if (root && window.AccordionManager) {
+              window.accordionFixture = new window.AccordionManager(root);
+              document.documentElement.dataset.accordionInitialized = "true";
+            }
+          });
+        ` }} />
+      </body>
+    </html>
+  );
+}

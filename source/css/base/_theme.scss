@@ -1,3 +1,4 @@
+@use "sass:color";
 @use "../helpers/functions" as *;
 
 :root {
@@ -7,6 +8,18 @@
   --light: #{color("neutral", 50)};
   --dark: #{color("bluegray", 900)};
   --text-primary: #{color("black")};
+
+  // Accordion colors
+  --accordion-text: var(--text-primary);
+  --accordion-surface: var(--light);
+  --accordion-border: var(--textfield-border);
+  --accordion-filled-surface: var(--btn-surface-primary);
+  --accordion-filled-surface-hover: var(--btn-surface-primary-hover);
+  --accordion-filled-panel-surface: #{color("green", 50)};
+  --accordion-filled-text: var(--btn-text-primary);
+  --accordion-filled-text-hover: var(--btn-text-primary-hover);
+  --accordion-hover-surface: #{color("green", 100)};
+  --accordion-focus: var(--focus-ring);
 
   // border radius
   --border-radius-xs: #{radius("xs")};
@@ -105,6 +118,8 @@
     --light: #{color("bluegray", 900)};
     --dark: #{color("neutral", 50)};
     --text-primary: #{color("neutral", 150)};
+    --accordion-filled-panel-surface: #{color("bluegray", 850)};
+    --accordion-hover-surface: #{color("bluegray", 800)};
 
     // focus ring
     --focus-ring: #{color("mintgreen", 300)};

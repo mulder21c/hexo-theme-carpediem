@@ -1,0 +1,168 @@
+@use "@source/css/helpers/mixins" as *;
+
+.accordion {
+  --accordion-min-height: 2.75rem;
+
+  width: 100%;
+  @include typo("md");
+
+  &--small {
+    --accordion-min-height: 2.25rem;
+    @include typo("sm");
+  }
+
+  &--medium {
+    @include typo("md");
+  }
+
+  &--large {
+    --accordion-min-height: 3.25rem;
+    @include typo("lg");
+  }
+
+  &__group,
+  &__item,
+  &__panel {
+    width: 100%;
+  }
+
+  &__item {
+    --accordion-separator-width: 1px;
+    --accordion-top-radius: 0px;
+    --accordion-bottom-radius: 0px;
+  }
+
+  & > :where(&__item:first-child),
+  & > :where(&__group:first-child) > :where(&__item:first-child) {
+    --accordion-separator-width: 0px;
+    --accordion-top-radius: var(--border-radius-sm);
+  }
+
+  & > :where(&__item:last-child),
+  & > :where(&__group:last-child) > :where(&__item:last-child) {
+    --accordion-bottom-radius: var(--border-radius-sm);
+  }
+
+  &__heading {
+    margin: 0;
+  }
+
+  &__header {
+    display: flex;
+    gap: var(--spacing-md);
+    align-items: center;
+    width: 100%;
+    min-height: var(--accordion-min-height);
+    padding: var(--spacing-sm) var(--spacing-md);
+    font: inherit;
+    color: var(--accordion-text);
+    text-align: left;
+    cursor: pointer;
+    background: transparent;
+    border: 0;
+
+    &:hover {
+      background-color: var(--accordion-hover-surface);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--accordion-focus);
+      outline-offset: -2px;
+    }
+  }
+
+  &__headerContent {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &__panelContent {
+    min-height: var(--accordion-min-height);
+    padding: var(--spacing-md);
+  }
+
+  &__icon {
+    flex: none;
+    transform: rotate(0deg);
+    transition: transform var(--accordion-transition-duration, 200ms)
+      var(--accordion-transition-easing, ease-out);
+  }
+
+  &__header[aria-expanded="true"] &__icon {
+    transform: rotate(180deg);
+  }
+
+  &--outlined &__item {
+    border: 1px solid var(--accordion-border);
+    border-top-width: calc(1px - var(--accordion-separator-width, 0px));
+    border-start-start-radius: var(--accordion-top-radius, 0);
+    border-start-end-radius: var(--accordion-top-radius, 0);
+    border-end-start-radius: var(--accordion-bottom-radius, 0);
+    border-end-end-radius: var(--accordion-bottom-radius, 0);
+  }
+
+  &--outlined &__header {
+    border-start-start-radius: max(0px, var(--accordion-top-radius, 0px) - 1px);
+    border-start-end-radius: max(0px, var(--accordion-top-radius, 0px) - 1px);
+
+    &[aria-expanded="false"] {
+      border-end-start-radius: max(0px, var(--accordion-bottom-radius, 0px) - 1px);
+      border-end-end-radius: max(0px, var(--accordion-bottom-radius, 0px) - 1px);
+    }
+  }
+
+  &--filled &__header {
+    color: var(--accordion-filled-text);
+    background-color: var(--accordion-filled-surface);
+    border-start-start-radius: var(--accordion-top-radius, 0);
+    border-start-end-radius: var(--accordion-top-radius, 0);
+    border-end-start-radius: var(--accordion-bottom-radius, 0);
+    border-end-end-radius: var(--accordion-bottom-radius, 0);
+
+    &[aria-expanded="true"] {
+      border-end-start-radius: 0;
+      border-end-end-radius: 0;
+    }
+
+    &:hover,
+    &:focus-visible {
+      color: var(--accordion-filled-text-hover);
+      background-color: var(--accordion-filled-surface-hover);
+    }
+
+    &:focus-visible {
+      outline-offset: 2px;
+    }
+  }
+
+  &--filled &__panel {
+    background-color: var(--accordion-filled-panel-surface);
+    border-end-start-radius: var(--accordion-bottom-radius, 0);
+    border-end-end-radius: var(--accordion-bottom-radius, 0);
+  }
+
+  &--divided &__item {
+    border-top: var(--accordion-separator-width, 0) solid var(--accordion-border);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &__icon {
+      transition: none;
+    }
+  }
+
+  @media print {
+    &__panel,
+    &__panel[hidden] {
+      display: block;
+      height: auto !important;
+      overflow: visible !important;
+    }
+
+    &__header[aria-expanded] &__icon {
+      transform: rotate(180deg);
+      transition: none;
+    }
+  }
+}
