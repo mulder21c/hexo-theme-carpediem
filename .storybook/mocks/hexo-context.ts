@@ -206,7 +206,7 @@ export const mockHexoContext: HexoContextValue = {
     const d = new Date(date);
     return `<time datetime="${d.toISOString()}">${d.toLocaleDateString("ko-KR")}</time>`;
   },
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // oxlint-disable-next-line typescript/no-explicit-any -- The mock omits Moment-specific methods.
   moment: (() => new Date()) as any,
 
   // List helpers

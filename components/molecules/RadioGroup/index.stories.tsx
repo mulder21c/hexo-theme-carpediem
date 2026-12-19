@@ -1,8 +1,8 @@
 import Radio from "@components/atoms/Radio";
 import dedent from "ts-dedent";
+import preview from "../../../.storybook/preview";
 import RadioGroup from "./index";
 import type { RadioGroupOptionItem } from "./type";
-import type { Meta, StoryObj } from "@storybook/react-vite";
 
 const defaultOptions = [
   { value: "a", label: "Option A" },
@@ -10,7 +10,7 @@ const defaultOptions = [
   { value: "c", label: "Option C" },
 ] as Array<RadioGroupOptionItem>;
 
-const meta: Meta<typeof RadioGroup> = {
+const meta = preview.meta({
   title: "Molecules/RadioGroup",
   component: RadioGroup,
   argTypes: {
@@ -44,6 +44,7 @@ const meta: Meta<typeof RadioGroup> = {
       exclude: ["children", "className", "aria-label"],
     },
     docs: {
+      source: { type: "dynamic" },
       description: {
         component: dedent`
           Renders a semantic radio group (\`role="radiogroup"\`) that contains multiple radio options with shared \`name\`.
@@ -84,13 +85,10 @@ const meta: Meta<typeof RadioGroup> = {
     options: defaultOptions,
     "aria-label": "Radio group",
   },
-};
+});
 
-export default meta;
-
-type Story = StoryObj<typeof RadioGroup>;
-
-export const Options: Story = {
+export const Options = meta.story({
+  render: (args) => <RadioGroup {...args} />,
   args: {
     name: "options",
     variant: "native",
@@ -98,9 +96,10 @@ export const Options: Story = {
     align: "start",
     direction: "vertical",
   },
-};
+});
 
-export const OptionsWithDisabled: Story = {
+export const OptionsWithDisabled = meta.story({
+  render: (args) => <RadioGroup {...args} />,
   args: {
     name: "options-with-disabled",
     variant: "native",
@@ -113,9 +112,10 @@ export const OptionsWithDisabled: Story = {
       { value: "c", label: "Option C" },
     ],
   },
-};
+});
 
-export const WithChildren: Story = {
+export const WithChildren = meta.story({
+  render: (args) => <RadioGroup {...args} />,
   parameters: {
     controls: {
       exclude: ["className"],
@@ -141,9 +141,10 @@ export const WithChildren: Story = {
       </>
     ),
   },
-};
+});
 
-export const DirectionHorizontal: Story = {
+export const DirectionHorizontal = meta.story({
+  render: (args) => <RadioGroup {...args} />,
   parameters: {
     controls: {
       exclude: ["children", "className"],
@@ -156,9 +157,10 @@ export const DirectionHorizontal: Story = {
     size: "medium",
     align: "start",
   },
-};
+});
 
-export const DirectionVertical: Story = {
+export const DirectionVertical = meta.story({
+  render: (args) => <RadioGroup {...args} />,
   parameters: {
     controls: {
       exclude: ["children", "className"],
@@ -171,9 +173,10 @@ export const DirectionVertical: Story = {
     size: "medium",
     align: "start",
   },
-};
+});
 
-export const VariantOutlineHorizontal: Story = {
+export const VariantOutlineHorizontal = meta.story({
+  render: (args) => <RadioGroup {...args} />,
   args: {
     name: "outline-horizontal",
     variant: "outline",
@@ -188,9 +191,10 @@ export const VariantOutlineHorizontal: Story = {
       </div>
     ),
   ],
-};
+});
 
-export const VariantOutlineVertical: Story = {
+export const VariantOutlineVertical = meta.story({
+  render: (args) => <RadioGroup {...args} />,
   args: {
     name: "outline-vertical",
     variant: "outline",
@@ -205,9 +209,10 @@ export const VariantOutlineVertical: Story = {
       </div>
     ),
   ],
-};
+});
 
-export const VariantButtonHorizontal: Story = {
+export const VariantButtonHorizontal = meta.story({
+  render: (args) => <RadioGroup {...args} />,
   args: {
     name: "button-horizontal",
     variant: "button",
@@ -222,9 +227,10 @@ export const VariantButtonHorizontal: Story = {
       </div>
     ),
   ],
-};
+});
 
-export const VariantButtonVertical: Story = {
+export const VariantButtonVertical = meta.story({
+  render: (args) => <RadioGroup {...args} />,
   args: {
     name: "button-vertical",
     variant: "button",
@@ -240,4 +246,4 @@ export const VariantButtonVertical: Story = {
       </div>
     ),
   ],
-};
+});

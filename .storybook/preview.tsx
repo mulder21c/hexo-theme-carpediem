@@ -1,3 +1,5 @@
+import addonA11y from "@storybook/addon-a11y";
+import addonDocs from "@storybook/addon-docs";
 import {
   Title,
   Subtitle,
@@ -6,13 +8,13 @@ import {
   Controls,
   Stories,
 } from "@storybook/addon-docs/blocks";
-import React from "react";
+import { definePreview } from "@storybook/react-vite";
 import { HexoProvider } from "../components/context";
 import { mockHexoContext } from "./mocks/hexo-context";
-import type { Preview } from "@storybook/react-vite";
 import "../source/css/index.scss";
 
-const preview: Preview = {
+export default definePreview({
+  addons: [addonA11y(), addonDocs()],
   decorators: [
     (Story) => (
       <HexoProvider value={mockHexoContext}>
@@ -22,8 +24,10 @@ const preview: Preview = {
   ],
   parameters: {
     controls: {
-      color: /(background|color)$/i,
-      date: /Date$/i,
+      matchers: {
+        color: /(background|color)$/i,
+        date: /Date$/i,
+      },
     },
 
     backgrounds: {
@@ -67,6 +71,4 @@ const preview: Preview = {
     },
   },
   tags: ["autodocs"],
-};
-
-export default preview;
+});

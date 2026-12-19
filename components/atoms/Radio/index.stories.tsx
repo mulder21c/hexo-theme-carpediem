@@ -1,8 +1,8 @@
 import dedent from "ts-dedent";
+import preview from "../../../.storybook/preview";
 import Radio from "./index";
-import type { Meta, StoryObj } from "@storybook/react-vite";
 
-const meta: Meta<typeof Radio> = {
+const meta = preview.meta({
   title: "Atoms/Radio",
   component: Radio,
   argTypes: {
@@ -75,6 +75,7 @@ const meta: Meta<typeof Radio> = {
   },
   parameters: {
     docs: {
+      source: { type: "dynamic" },
       description: {
         component: dedent`
           Renders a semantic radio button input (\`<input type="radio">\`) with configurable variant, size, and label options.
@@ -117,12 +118,10 @@ const meta: Meta<typeof Radio> = {
     },
     layout: "padded",
   },
-};
+});
 
-export default meta;
-type Story = StoryObj<typeof Radio>;
-
-export const Default: Story = {
+export const Default = meta.story({
+  render: (args) => <Radio {...args} />,
   args: {
     name: "default",
     value: "option1",
@@ -135,9 +134,10 @@ export const Default: Story = {
       },
     },
   },
-};
+});
 
-export const LabelOnly: Story = {
+export const LabelOnly = meta.story({
+  render: (args) => <Radio {...args} />,
   args: {
     name: "label-only",
     value: "yes",
@@ -154,9 +154,9 @@ export const LabelOnly: Story = {
       },
     },
   },
-};
+});
 
-export const ChildrenOnly: Story = {
+export const ChildrenOnly = meta.story({
   args: {
     name: "children-only",
     value: "pro",
@@ -184,9 +184,9 @@ export const ChildrenOnly: Story = {
       },
     },
   },
-};
+});
 
-export const LabelAndChildren: Story = {
+export const LabelAndChildren = meta.story({
   args: {
     name: "label-children",
     value: "premium",
@@ -215,9 +215,9 @@ export const LabelAndChildren: Story = {
       },
     },
   },
-};
+});
 
-export const NativeVariant: Story = {
+export const NativeVariant = meta.story({
   render: () => (
     <div style={{ display: "flex", flexDirection: "row", gap: "2rem" }}>
       <Radio name="native-variant" value="s" label="Small" size="small" />
@@ -233,9 +233,9 @@ export const NativeVariant: Story = {
       },
     },
   },
-};
+});
 
-export const ButtonVariant: Story = {
+export const ButtonVariant = meta.story({
   render: () => (
     <div style={{ display: "flex", flexDirection: "row", gap: "2rem" }}>
       <Radio
@@ -269,9 +269,9 @@ export const ButtonVariant: Story = {
       },
     },
   },
-};
+});
 
-export const OutlineVariant: Story = {
+export const OutlineVariant = meta.story({
   render: () => (
     <div
       style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: "2rem" }}
@@ -308,9 +308,9 @@ export const OutlineVariant: Story = {
       },
     },
   },
-};
+});
 
-export const Align: Story = {
+export const Align = meta.story({
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: "2rem" }}>
       <div>
@@ -475,9 +475,9 @@ export const Align: Story = {
       },
     },
   },
-};
+});
 
-export const InteractiveStates: Story = {
+export const InteractiveStates = meta.story({
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: "2rem" }}>
       <div>
@@ -608,9 +608,9 @@ export const InteractiveStates: Story = {
       },
     },
   },
-};
+});
 
-export const LongLabel: Story = {
+export const LongLabel = meta.story({
   render: () => (
     <div
       style={{ maxWidth: "400px", display: "flex", flexDirection: "column", gap: "2rem" }}
@@ -666,9 +666,9 @@ export const LongLabel: Story = {
       },
     },
   },
-};
+});
 
-export const RichContent: Story = {
+export const RichContent = meta.story({
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: "2rem" }}>
       <div>
@@ -787,4 +787,4 @@ export const RichContent: Story = {
       },
     },
   },
-};
+});

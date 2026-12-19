@@ -1,10 +1,10 @@
 const fs = require("fs");
 const Module = require("module");
 const path = require("path");
+const { transformSync } = require("esbuild");
 const log = require("hexo-log").default({ debug: false, silent: false });
 const React = require("react");
 const { renderToStaticMarkup } = require("react-dom/server");
-const { register, create } = require("ts-node");
 
 const themeRoot = path.resolve(__dirname, "../..");
 const tsconfigPath = path.join(themeRoot, "tsconfig.json");
@@ -25,44 +25,6 @@ if (fs.existsSync(tsconfigPath)) {
     paths: paths,
   });
 }
-
-// Create ts-node service for in-memory compilation
-const tsNodeService = create({
-  compilerOptions: {
-    module: "commonjs",
-    jsx: "react-jsx",
-    esModuleInterop: true,
-    allowSyntheticDefaultImports: true,
-    skipLibCheck: true,
-    baseUrl: path.resolve(__dirname, "../.."),
-    paths: {
-      "@components/*": ["components/*"],
-      "@context/*": ["components/context/*"],
-      "@layout/*": ["layout/*"],
-      "@styles/*": ["src/styles/*"],
-    },
-  },
-  transpileOnly: true,
-});
-
-// Register ts-node for regular require
-register({
-  compilerOptions: {
-    module: "commonjs",
-    jsx: "react-jsx",
-    esModuleInterop: true,
-    allowSyntheticDefaultImports: true,
-    skipLibCheck: true,
-    baseUrl: path.resolve(__dirname, "../.."),
-    paths: {
-      "@components/*": ["components/*"],
-      "@context/*": ["components/context/*"],
-      "@layout/*": ["layout/*"],
-      "@styles/*": ["src/styles/*"],
-    },
-  },
-  transpileOnly: true,
-});
 
 // Map to store source code in memory
 const inMemorySourceMap = new Map();
@@ -492,36 +454,24 @@ Module._extensions[".scss"] = function (module, filePath) {
 };
 
 /**
- * Sets up require hook for .tsx files.
- * Provides source code from memory and compiles with ts-node.
+ * Compiles TypeScript files loaded by the SSR renderer.
  */
-const originalTsxExtension = Module._extensions[".tsx"];
+function compileTypeScript(module, filePath) {
+  const source = inMemorySourceMap.get(filePath) ?? fs.readFileSync(filePath, "utf8");
+  const { code } = transformSync(source, {
+    loader: filePath.endsWith(".tsx") ? "tsx" : "ts",
+    format: "cjs",
+    target: "es2020",
+    jsx: "automatic",
+    sourcefile: filePath,
+    sourcemap: "inline",
+  });
+  module._compile(code, filePath);
+  inMemorySourceMap.delete(filePath);
+}
 
-Module._extensions[".tsx"] = function (module, filePath) {
-  // Get source code from memory map
-  const sourceCode = inMemorySourceMap.get(filePath);
-
-  if (sourceCode) {
-    // Compile from memory using ts-node service
-    const compiledCode = tsNodeService.compile(sourceCode, filePath);
-    // Execute compiled JavaScript code
-    module._compile(compiledCode, filePath);
-    // Remove from map after use (memory saving)
-    inMemorySourceMap.delete(filePath);
-    return;
-  }
-
-  // Use original handling if not in memory (actual file)
-  if (originalTsxExtension) {
-    originalTsxExtension(module, filePath);
-  } else {
-    // Process with regular require since ts-node is already registered
-    const fs = require("fs");
-    const source = fs.readFileSync(filePath, "utf8");
-    const compiledCode = tsNodeService.compile(source, filePath);
-    module._compile(compiledCode, filePath);
-  }
-};
+Module._extensions[".ts"] = compileTypeScript;
+Module._extensions[".tsx"] = compileTypeScript;
 
 /**
  * TSX renderer
@@ -548,7 +498,7 @@ function tsxRenderer(data, options) {
     // Remove from require cache to force reload
     delete require.cache[virtualPath];
 
-    // Load component module (ts-node will automatically compile)
+    // Load and compile the component module.
 
     const ComponentModule = require(virtualPath);
 

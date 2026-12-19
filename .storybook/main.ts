@@ -1,19 +1,15 @@
 import path from "path";
 import { fileURLToPath } from "url";
-import type { StorybookConfig } from "@storybook/react-vite";
+import { defineMain } from "@storybook/react-vite/node";
 import type { UserConfig } from "vite";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const config: StorybookConfig = {
+export default defineMain({
   stories: ["../components/**/*.stories.@(js|jsx|mjs|ts|tsx)"],
   addons: ["@storybook/addon-vitest", "@storybook/addon-a11y", "@storybook/addon-docs"],
   framework: "@storybook/react-vite",
-  typescript: {
-    reactDocgen: `react-docgen-typescript`,
-    check: true,
-  },
   staticDirs: [
     { from: "../source/fonts", to: "/fonts" },
     { from: "../source/js", to: "/js" },
@@ -25,6 +21,18 @@ const config: StorybookConfig = {
     `;
   },
   viteFinal: async (config: UserConfig) => {
+    config.optimizeDeps = {
+      ...config.optimizeDeps,
+      include: [
+        ...(config.optimizeDeps?.include ?? []),
+        "@storybook/addon-a11y",
+        "@storybook/addon-docs",
+        "prettier/standalone",
+        "prettier/plugins/babel",
+        "prettier/plugins/estree",
+      ],
+    };
+
     if (!config.resolve) {
       config.resolve = {};
     }
@@ -89,6 +97,4 @@ const config: StorybookConfig = {
 
     return config;
   },
-};
-
-export default config;
+});

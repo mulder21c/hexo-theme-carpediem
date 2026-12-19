@@ -21,7 +21,7 @@ interface AccordionItem {
   open: boolean;
   initialOpen: boolean;
   multiple: boolean;
-  initialHidden: boolean;
+  initialHidden: HTMLElement["hidden"];
   initialInert: string | null;
   initialAriaHidden: string | null;
   initialOverflow: string;

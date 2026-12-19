@@ -1,11 +1,51 @@
-import { useEffect } from "react";
-import { useArgs } from "storybook/internal/preview-api";
+import { useEffect, useRef, type PropsWithChildren } from "react";
 import dedent from "ts-dedent";
+import preview from "../../../.storybook/preview";
 import IconButton from "./IconButton";
 import type { IconButtonProps } from "./type";
-import type { Meta, StoryObj } from "@storybook/react-vite";
 
-const meta: Meta<typeof IconButton> = {
+type TooltipInitializerProps = PropsWithChildren<
+  Pick<IconButtonProps, "placement" | "alignment"> & { syncPosition: boolean }
+>;
+
+function TooltipInitializer({
+  placement = "right",
+  alignment = "center",
+  syncPosition,
+  children,
+}: TooltipInitializerProps) {
+  const root = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    window.tooltip?.destroy();
+
+    if (syncPosition) {
+      root.current
+        ?.querySelectorAll<HTMLElement>('[role="tooltip"]')
+        .forEach((tooltip) => {
+          tooltip.setAttribute("data-placement", placement);
+          tooltip.setAttribute("data-alignment", alignment);
+        });
+    }
+
+    const manager = new window.TooltipManager();
+    window.tooltip = manager;
+
+    return () => {
+      if (window.tooltip === manager) {
+        manager.destroy();
+      }
+    };
+  }, [placement, alignment, syncPosition]);
+
+  return (
+    <div ref={root} style={{ padding: "20px" }}>
+      {children}
+    </div>
+  );
+}
+
+const meta = preview.meta({
   title: "Atoms/Button/IconButton",
   component: IconButton,
   argTypes: {
@@ -73,11 +113,13 @@ const meta: Meta<typeof IconButton> = {
     color: "primary",
     stroke: "medium",
     icon: "FiActivity",
+    label: "Activity",
     placement: "top",
     alignment: "center",
   },
   parameters: {
     docs: {
+      source: { type: "dynamic" },
       description: {
         component: dedent`
           Renders a semantic \`<button>\` element that displays only an icon, with integrated tooltip functionality for accessibility.
@@ -114,74 +156,30 @@ const meta: Meta<typeof IconButton> = {
     },
   },
   decorators: [
-    (Story) => {
-      return (
-        <div style={{ padding: "20px" }}>
-          <Story />
-        </div>
-      );
-    },
+    (Story, { args, parameters }) => (
+      <TooltipInitializer
+        placement={args.placement}
+        alignment={args.alignment}
+        syncPosition={parameters.syncTooltipPosition !== false}
+      >
+        <Story />
+      </TooltipInitializer>
+    ),
   ],
-};
+});
 
-export default meta;
-type Story = StoryObj<typeof IconButton>;
+export const Default = meta.story({
+  render: (args) => <IconButton {...args} />,
+});
 
-export const Default: Story = {
-  args: {
-    label: "Activity",
-  },
-  render: function (args) {
-    const [options] = useArgs<IconButtonProps>();
-
-    useEffect(() => {
-      if (window?.tooltip) {
-        window.tooltip.destroy();
-
-        const tooltip = document.querySelector<HTMLElement>(`[role="tooltip"]`);
-        tooltip?.setAttribute("data-placement", options.placement as string);
-        tooltip?.setAttribute("data-alignment", options.alignment as string);
-
-        window.tooltip = new window.TooltipManager();
-      } else {
-        window.tooltip = new window.TooltipManager();
-      }
-    }, [options.placement, options.alignment]);
-
-    return <IconButton {...args} />;
-  },
-};
-
-export const Variants: Story = {
-  render: function (args) {
-    const [options] = useArgs<IconButtonProps>();
-
-    useEffect(() => {
-      if (window?.tooltip) {
-        window.tooltip.destroy();
-
-        const tooltip = document.querySelector<HTMLElement>(`[role="tooltip"]`);
-        tooltip?.setAttribute("data-placement", options.placement as string);
-        tooltip?.setAttribute("data-alignment", options.alignment as string);
-
-        window.tooltip = new window.TooltipManager();
-      } else {
-        window.tooltip = new window.TooltipManager();
-      }
-
-      return () => {
-        window.tooltip.destroy();
-      };
-    }, [options.placement, options.alignment]);
-
-    return (
-      <div style={{ display: "flex", gap: "2rem", alignItems: "center" }}>
-        <IconButton {...args} variant="contained" label="Contained" />
-        <IconButton {...args} variant="outlined" label="Outlined" />
-        <IconButton {...args} variant="ghost" label="Ghost" />
-      </div>
-    );
-  },
+export const Variants = meta.story({
+  render: (args) => (
+    <div style={{ display: "flex", gap: "2rem", alignItems: "center" }}>
+      <IconButton {...args} variant="contained" label="Contained" />
+      <IconButton {...args} variant="outlined" label="Outlined" />
+      <IconButton {...args} variant="ghost" label="Ghost" />
+    </div>
+  ),
   parameters: {
     controls: {
       exclude: ["variant"],
@@ -194,37 +192,15 @@ export const Variants: Story = {
     },
     viewMode: "docs",
   },
-};
+});
 
-export const Colors: Story = {
-  render: function (args) {
-    const [options] = useArgs<IconButtonProps>();
-
-    useEffect(() => {
-      if (window?.tooltip) {
-        window.tooltip.destroy();
-
-        const tooltip = document.querySelector<HTMLElement>(`[role="tooltip"]`);
-        tooltip?.setAttribute("data-placement", options.placement as string);
-        tooltip?.setAttribute("data-alignment", options.alignment as string);
-
-        window.tooltip = new window.TooltipManager();
-      } else {
-        window.tooltip = new window.TooltipManager();
-      }
-
-      return () => {
-        window.tooltip.destroy();
-      };
-    }, [options.placement, options.alignment]);
-
-    return (
-      <div style={{ display: "flex", gap: "2rem", alignItems: "center" }}>
-        <IconButton {...args} color="primary" label="Primary" />
-        <IconButton {...args} color="secondary" label="Secondary" />
-      </div>
-    );
-  },
+export const Colors = meta.story({
+  render: (args) => (
+    <div style={{ display: "flex", gap: "2rem", alignItems: "center" }}>
+      <IconButton {...args} color="primary" label="Primary" />
+      <IconButton {...args} color="secondary" label="Secondary" />
+    </div>
+  ),
   parameters: {
     controls: {
       exclude: ["color"],
@@ -236,39 +212,17 @@ export const Colors: Story = {
     },
     viewMode: "docs",
   },
-};
+});
 
-export const Sizes: Story = {
-  render: function (args) {
-    const [options] = useArgs<IconButtonProps>();
-
-    useEffect(() => {
-      if (window?.tooltip) {
-        window.tooltip.destroy();
-
-        const tooltip = document.querySelector<HTMLElement>(`[role="tooltip"]`);
-        tooltip?.setAttribute("data-placement", options.placement as string);
-        tooltip?.setAttribute("data-alignment", options.alignment as string);
-
-        window.tooltip = new window.TooltipManager();
-      } else {
-        window.tooltip = new window.TooltipManager();
-      }
-
-      return () => {
-        window.tooltip.destroy();
-      };
-    }, [options.placement, options.alignment]);
-
-    return (
-      <div style={{ display: "flex", gap: "2rem", alignItems: "center" }}>
-        <IconButton {...args} size="x-small" label="X-Small" />
-        <IconButton {...args} size="small" label="Small" />
-        <IconButton {...args} size="medium" label="Medium" />
-        <IconButton {...args} size="large" label="Large" />
-      </div>
-    );
-  },
+export const Sizes = meta.story({
+  render: (args) => (
+    <div style={{ display: "flex", gap: "2rem", alignItems: "center" }}>
+      <IconButton {...args} size="x-small" label="X-Small" />
+      <IconButton {...args} size="small" label="Small" />
+      <IconButton {...args} size="medium" label="Medium" />
+      <IconButton {...args} size="large" label="Large" />
+    </div>
+  ),
   parameters: {
     controls: {
       exclude: ["size"],
@@ -280,38 +234,16 @@ export const Sizes: Story = {
     },
     viewMode: "docs",
   },
-};
+});
 
-export const Stroke: Story = {
-  render: function (args) {
-    const [options] = useArgs<IconButtonProps>();
-
-    useEffect(() => {
-      if (window?.tooltip) {
-        window.tooltip.destroy();
-
-        const tooltip = document.querySelector<HTMLElement>(`[role="tooltip"]`);
-        tooltip?.setAttribute("data-placement", options.placement as string);
-        tooltip?.setAttribute("data-alignment", options.alignment as string);
-
-        window.tooltip = new window.TooltipManager();
-      } else {
-        window.tooltip = new window.TooltipManager();
-      }
-
-      return () => {
-        window.tooltip.destroy();
-      };
-    }, [options.placement, options.alignment]);
-
-    return (
-      <div style={{ display: "flex", gap: "2rem", alignItems: "center" }}>
-        <IconButton {...args} stroke="thin" label="Thin stroke" />
-        <IconButton {...args} stroke="medium" label="Medium stroke" />
-        <IconButton {...args} stroke="bold" label="Bold stroke" />
-      </div>
-    );
-  },
+export const Stroke = meta.story({
+  render: (args) => (
+    <div style={{ display: "flex", gap: "2rem", alignItems: "center" }}>
+      <IconButton {...args} stroke="thin" label="Thin stroke" />
+      <IconButton {...args} stroke="medium" label="Medium stroke" />
+      <IconButton {...args} stroke="bold" label="Bold stroke" />
+    </div>
+  ),
   parameters: {
     controls: {
       exclude: ["stroke"],
@@ -323,133 +255,112 @@ export const Stroke: Story = {
     },
     viewMode: "docs",
   },
-};
+});
 
-export const TooltipPlacements: Story = {
-  render: function (args) {
-    const [options] = useArgs<IconButtonProps>();
-
-    useEffect(() => {
-      if (window?.tooltip) {
-        window.tooltip.destroy();
-
-        const tooltip = document.querySelector<HTMLElement>(`[role="tooltip"]`);
-        tooltip?.setAttribute("data-placement", options.placement as string);
-        tooltip?.setAttribute("data-alignment", options.alignment as string);
-
-        window.tooltip = new window.TooltipManager();
-      } else {
-        window.tooltip = new window.TooltipManager();
-      }
-
-      return () => {
-        window.tooltip.destroy();
-      };
-    }, [options.placement, options.alignment]);
-
-    return (
-      <div
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          gap: "2rem",
-          alignItems: "center",
-        }}
-      >
-        <div style={{ display: "flex", gap: "2rem", alignItems: "center" }}>
-          <IconButton
-            {...args}
-            placement="top"
-            alignment="start"
-            label="Top start"
-            id="tooltip-top-start"
-          />
-          <IconButton
-            {...args}
-            placement="top"
-            alignment="center"
-            label="Top center"
-            id="tooltip-top-center"
-          />
-          <IconButton
-            {...args}
-            placement="top"
-            alignment="end"
-            label="Top end"
-            id="tooltip-top-end"
-          />
-        </div>
-        <div style={{ display: "flex", gap: "2rem", alignItems: "center" }}>
-          <IconButton
-            {...args}
-            placement="left"
-            alignment="start"
-            label="Left start"
-            id="tooltip-left-start"
-          />
-          <IconButton
-            {...args}
-            placement="left"
-            alignment="center"
-            label="Left center"
-            id="tooltip-left-center"
-          />
-          <IconButton
-            {...args}
-            placement="left"
-            alignment="end"
-            label="Left end"
-            id="tooltip-left-end"
-          />
-          <IconButton
-            {...args}
-            placement="right"
-            alignment="start"
-            label="Right start"
-            id="tooltip-right-start"
-          />
-          <IconButton
-            {...args}
-            placement="right"
-            alignment="center"
-            label="Right center"
-            id="tooltip-right-center"
-          />
-          <IconButton
-            {...args}
-            placement="right"
-            alignment="end"
-            label="Right end"
-            id="tooltip-right-end"
-          />
-        </div>
-        <div style={{ display: "flex", gap: "2rem", alignItems: "center" }}>
-          <IconButton
-            {...args}
-            placement="bottom"
-            alignment="start"
-            label="Bottom start"
-            id="tooltip-bottom-start"
-          />
-          <IconButton
-            {...args}
-            placement="bottom"
-            alignment="center"
-            label="Bottom center"
-            id="tooltip-bottom-center"
-          />
-          <IconButton
-            {...args}
-            placement="bottom"
-            alignment="end"
-            label="Bottom end"
-            id="tooltip-bottom-end"
-          />
-        </div>
+export const TooltipPlacements = meta.story({
+  render: (args) => (
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        gap: "2rem",
+        alignItems: "center",
+      }}
+    >
+      <div style={{ display: "flex", gap: "2rem", alignItems: "center" }}>
+        <IconButton
+          {...args}
+          placement="top"
+          alignment="start"
+          label="Top start"
+          id="tooltip-top-start"
+        />
+        <IconButton
+          {...args}
+          placement="top"
+          alignment="center"
+          label="Top center"
+          id="tooltip-top-center"
+        />
+        <IconButton
+          {...args}
+          placement="top"
+          alignment="end"
+          label="Top end"
+          id="tooltip-top-end"
+        />
       </div>
-    );
-  },
+      <div style={{ display: "flex", gap: "2rem", alignItems: "center" }}>
+        <IconButton
+          {...args}
+          placement="left"
+          alignment="start"
+          label="Left start"
+          id="tooltip-left-start"
+        />
+        <IconButton
+          {...args}
+          placement="left"
+          alignment="center"
+          label="Left center"
+          id="tooltip-left-center"
+        />
+        <IconButton
+          {...args}
+          placement="left"
+          alignment="end"
+          label="Left end"
+          id="tooltip-left-end"
+        />
+        <IconButton
+          {...args}
+          placement="right"
+          alignment="start"
+          label="Right start"
+          id="tooltip-right-start"
+        />
+        <IconButton
+          {...args}
+          placement="right"
+          alignment="center"
+          label="Right center"
+          id="tooltip-right-center"
+        />
+        <IconButton
+          {...args}
+          placement="right"
+          alignment="end"
+          label="Right end"
+          id="tooltip-right-end"
+        />
+      </div>
+      <div style={{ display: "flex", gap: "2rem", alignItems: "center" }}>
+        <IconButton
+          {...args}
+          placement="bottom"
+          alignment="start"
+          label="Bottom start"
+          id="tooltip-bottom-start"
+        />
+        <IconButton
+          {...args}
+          placement="bottom"
+          alignment="center"
+          label="Bottom center"
+          id="tooltip-bottom-center"
+        />
+        <IconButton
+          {...args}
+          placement="bottom"
+          alignment="end"
+          label="Bottom end"
+          id="tooltip-bottom-end"
+        />
+      </div>
+    </div>
+  ),
   parameters: {
+    syncTooltipPosition: false,
     controls: {
       exclude: ["placement", "alignment"],
     },
@@ -460,4 +371,4 @@ export const TooltipPlacements: Story = {
     },
     viewMode: "docs",
   },
-};
+});

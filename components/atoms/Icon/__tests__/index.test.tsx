@@ -18,7 +18,9 @@ describe("Icon", () => {
     const { container: searchContainer } = render(
       <Icon icon="FiSearch" role="img" aria-label="Search" />,
     );
-    const { container: closeContainer } = render(<Icon icon="FiX" role="img" aria-label="Close" />);
+    const { container: closeContainer } = render(
+      <Icon icon="FiX" role="img" aria-label="Close" />,
+    );
 
     expect(screen.getByRole("img", { name: "Search" })).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "Close" })).toBeInTheDocument();

@@ -7,10 +7,10 @@
 - SCSS (Dart Sass) + CSS Modules
 - Vitest
 - Storybook
-- ESLint + Stylelint + Prettier
+- Oxlint + Stylelint + Prettier
 - Hexo
 - Runtime dependencies: `classnames`, `react-icons`
-- Node.js 20+ (package type is CommonJS)
+- Node.js 22.12+ (package type is CommonJS)
 
 ## Directory Structure
 

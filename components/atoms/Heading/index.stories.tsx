@@ -1,12 +1,14 @@
 import dedent from "ts-dedent";
+import preview from "../../../.storybook/preview";
 import Heading from "./index";
-import type { Meta, StoryObj } from "@storybook/react-vite";
 
-const meta: Meta<typeof Heading> = {
+const meta = preview.meta({
   title: "Atoms/Heading",
   component: Heading,
+  args: { level: 1 },
   parameters: {
     docs: {
+      source: { type: "dynamic" },
       description: {
         component: dedent`
           Renders a semantic heading element (\`<h1>\` through \`<h6>\`) with configurable level and styling.
@@ -39,19 +41,17 @@ const meta: Meta<typeof Heading> = {
       control: "select",
     },
   },
-};
+});
 
-export default meta;
-type Story = StoryObj<typeof Heading>;
-
-export const Default: Story = {
+export const Default = meta.story({
+  render: (args) => <Heading {...args} />,
   args: {
     level: 1,
     children: "Default Heading",
   },
-};
+});
 
-export const AllLevels: Story = {
+export const AllLevels = meta.story({
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
       <Heading level={1}>Heading Level 1</Heading>
@@ -62,20 +62,22 @@ export const AllLevels: Story = {
       <Heading level={6}>Heading Level 6</Heading>
     </div>
   ),
-};
+});
 
-export const LongText: Story = {
+export const LongText = meta.story({
+  render: (args) => <Heading {...args} />,
   args: {
     level: 1,
     children:
       "This is a very long heading text that demonstrates how the component handles longer content",
   },
-};
+});
 
-export const WithCustomProps: Story = {
+export const WithCustomProps = meta.story({
+  render: (args) => <Heading {...args} />,
   args: {
     level: 2,
     children: "Heading with custom props",
     id: "custom-heading",
   },
-};
+});

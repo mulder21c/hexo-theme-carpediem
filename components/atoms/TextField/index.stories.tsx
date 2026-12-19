@@ -1,8 +1,8 @@
 import { expect, within } from "storybook/test";
 import dedent from "ts-dedent";
+import preview from "../../../.storybook/preview";
 import TextField from "./index";
 import type { TextFieldSize, TextFieldType } from "./type";
-import type { Meta, StoryObj } from "@storybook/react-vite";
 
 const textFieldTypes: TextFieldType[] = ["text", "password", "search", "url", "email"];
 const textFieldSizes: TextFieldSize[] = ["small", "medium", "large"];
@@ -30,7 +30,7 @@ const iconNames = [
 ] satisfies IconName[];
 const iconOptions = [undefined, ...iconNames] satisfies Array<IconName | undefined>;
 
-const meta: Meta<typeof TextField> = {
+const meta = preview.meta({
   title: "Atoms/TextField",
   component: TextField,
   argTypes: {
@@ -123,6 +123,7 @@ const meta: Meta<typeof TextField> = {
   },
   parameters: {
     docs: {
+      source: { type: "dynamic" },
       description: {
         component: dedent`
           Renders a single-line text input: a native \`<input>\` inside a styled \`inline-flex\` wrapper with optional leading \`react-icons\` icon, \`outlined\` or \`underlined\` chrome, and \`small\` / \`medium\` / \`large\` sizes. This atom does not render a visible label—compose \`<label htmlFor>\`, \`aria-label\`, or \`aria-labelledby\` in the parent.
@@ -180,18 +181,17 @@ const meta: Meta<typeof TextField> = {
       </div>
     ),
   ],
-};
+});
 
-export default meta;
-type Story = StoryObj<typeof TextField>;
-
-export const Default: Story = {
+export const Default = meta.story({
+  render: (args) => <TextField {...args} />,
   args: {
     "aria-label": "Default text field",
   },
-};
+});
 
-export const WithIcon: Story = {
+export const WithIcon = meta.story({
+  render: (args) => <TextField {...args} />,
   args: {
     type: "search",
     icon: "FiSearch",
@@ -217,9 +217,10 @@ export const WithIcon: Story = {
     await expect(icon).toHaveAttribute("focusable", "false");
     await expect(input.parentElement?.firstElementChild).toBe(icon);
   },
-};
+});
 
-export const OutlinedVariant: Story = {
+export const OutlinedVariant = meta.story({
+  render: (args) => <TextField {...args} />,
   args: {
     variant: "outlined",
     "aria-label": "Outlined text field",
@@ -234,9 +235,10 @@ export const OutlinedVariant: Story = {
       },
     },
   },
-};
+});
 
-export const UnderlinedVariant: Story = {
+export const UnderlinedVariant = meta.story({
+  render: (args) => <TextField {...args} />,
   args: {
     variant: "underlined",
     "aria-label": "Underlined text field",
@@ -251,9 +253,10 @@ export const UnderlinedVariant: Story = {
       },
     },
   },
-};
+});
 
-export const ReadOnly: Story = {
+export const ReadOnly = meta.story({
+  render: (args) => <TextField {...args} />,
   args: {
     value: "Read-only value",
     readOnly: true,
@@ -264,9 +267,9 @@ export const ReadOnly: Story = {
       exclude: ["readOnly"],
     },
   },
-};
+});
 
-export const SizeVariants: Story = {
+export const SizeVariants = meta.story({
   render: (args) => (
     <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
       {textFieldSizes.map((size) => (
@@ -286,9 +289,10 @@ export const SizeVariants: Story = {
     },
     viewMode: "docs",
   },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
+  render: (args) => <TextField {...args} />,
   args: {
     value: "Disabled value",
     disabled: true,
@@ -299,9 +303,10 @@ export const Disabled: Story = {
       exclude: ["disabled"],
     },
   },
-};
+});
 
-export const Invalid: Story = {
+export const Invalid = meta.story({
+  render: (args) => <TextField {...args} />,
   args: {
     value: "Needs review",
     "aria-label": "Invalid text field",
@@ -312,4 +317,4 @@ export const Invalid: Story = {
       exclude: ["aria-invalid"],
     },
   },
-};
+});

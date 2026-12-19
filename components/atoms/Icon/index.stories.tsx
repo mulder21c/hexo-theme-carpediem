@@ -1,18 +1,9 @@
 import { expect, within } from "storybook/test";
 import dedent from "ts-dedent";
+import preview from "../../../.storybook/preview";
 import Icon from "./index";
-import type { Meta, StoryObj } from "@storybook/react-vite";
 
-const sampleIconNames = [
-  "FiSearch",
-  "MdHome",
-  "AiFillAlert",
-  "FaBeer",
-  "HiOutlineHeart",
-  "BiSearch",
-] as const satisfies readonly IconName[];
-
-const meta: Meta<typeof Icon> = {
+const meta = preview.meta({
   title: "Atoms/Icon",
   component: Icon,
   args: {
@@ -73,6 +64,7 @@ const meta: Meta<typeof Icon> = {
   },
   parameters: {
     docs: {
+      source: { type: "dynamic" },
       description: {
         component: dedent`
           Renders a registered \`react-icons\` icon from the \`icon\` prop.
@@ -103,30 +95,13 @@ const meta: Meta<typeof Icon> = {
       },
     },
   },
-};
+});
 
-export default meta;
-type Story = StoryObj<typeof Icon>;
-
-export const Default: Story = {
+export const Default = meta.story({
+  render: (args) => <Icon {...args} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
     await expect(canvas.getByRole("img", { name: "Search" })).toBeInTheDocument();
   },
-};
-
-export const RegisteredIcons: Story = {
-  parameters: {
-    controls: {
-      exclude: ["icon", "title", "role", "aria-label"],
-    },
-  },
-  render: (args) => (
-    <div style={{ display: "flex", gap: "1rem", alignItems: "center" }}>
-      {sampleIconNames.map((icon) => (
-        <Icon key={icon} {...args} icon={icon} title={icon} aria-label={icon} />
-      ))}
-    </div>
-  ),
-};
+});

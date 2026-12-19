@@ -1,8 +1,8 @@
 import dedent from "ts-dedent";
+import preview from "../../../.storybook/preview";
 import Button from "./Base";
-import type { Meta, StoryObj } from "@storybook/react-vite";
 
-const meta: Meta<typeof Button> = {
+const meta = preview.meta({
   title: "Atoms/Button/BaseButton",
   component: Button,
   argTypes: {
@@ -94,18 +94,15 @@ const meta: Meta<typeof Button> = {
       </div>
     ),
   ],
-};
+});
 
-export default meta;
-type Story = StoryObj<typeof Button>;
-
-export const Default: Story = {
+export const Default = meta.story({
   args: {
     children: "Button",
   },
-};
+});
 
-export const Variants: Story = {
+export const Variants = meta.story({
   render: (args) => (
     <>
       <Button {...args} variant="contained" />
@@ -123,9 +120,9 @@ export const Variants: Story = {
     },
     viewMode: "docs",
   },
-};
+});
 
-export const Colors: Story = {
+export const Colors = meta.story({
   render: (args) => (
     <>
       <Button {...args} color="primary" />
@@ -143,9 +140,9 @@ export const Colors: Story = {
     },
     viewMode: "docs",
   },
-};
+});
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   render: (args) => (
     <>
       <Button {...args} size="x-small" />
@@ -165,4 +162,4 @@ export const Sizes: Story = {
     },
     viewMode: "docs",
   },
-};
+});

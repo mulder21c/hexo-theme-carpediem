@@ -59,7 +59,12 @@ const PASSIVE_LISTENER_OPTIONS = {
 } as const;
 
 type ManagerState =
-  "unowned" | "initializing" | "live" | "destroying" | "cleanup-pending" | "destroyed";
+  | "unowned"
+  | "initializing"
+  | "live"
+  | "destroying"
+  | "cleanup-pending"
+  | "destroyed";
 
 interface CleanupEntry {
   readonly run: () => void;
@@ -1577,6 +1582,7 @@ class LocalSliderManager implements SliderManagerInstance {
     }
   }
 
+  // oxlint-disable-next-line no-unused-private-class-members -- Called on record.owner in recoverPending.
   private retireAfterRecovery(): void {
     this.clearRegistration();
     this.releaseAdapters();

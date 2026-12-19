@@ -94,7 +94,7 @@ describe("AccordionManager keyboard navigation", () => {
     const input = panel.querySelector("input")!;
     const manager = new AccordionManager(root);
     input.focus();
-    let hiddenWhenFocused: boolean | undefined;
+    let hiddenWhenFocused: HTMLElement["hidden"] | undefined;
     first!.addEventListener("focus", () => {
       hiddenWhenFocused = panel.hidden;
     });

@@ -2,7 +2,7 @@
 
 ## Environment
 
-- Required Node.js: `>=20.0.0`
+- Required Node.js: `>=22.12.0`
 - Package manager: `npm`
 
 ## Core Commands
@@ -20,7 +20,7 @@
 
 `npm run lint` runs all of the following:
 
-1. `npm run lint:eslint`
+1. `npm run lint:oxlint`
 2. `npm run lint:stylelint`
 3. `npm run lint:prettier`
 4. `npm run typecheck`

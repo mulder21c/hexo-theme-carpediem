@@ -1,8 +1,8 @@
 import dedent from "ts-dedent";
+import preview from "../../../.storybook/preview";
 import Checkbox from "./index";
-import type { Meta, StoryObj } from "@storybook/react-vite";
 
-const meta: Meta<typeof Checkbox> = {
+const meta = preview.meta({
   title: "Atoms/Checkbox",
   component: Checkbox,
   argTypes: {
@@ -56,6 +56,7 @@ const meta: Meta<typeof Checkbox> = {
   },
   parameters: {
     docs: {
+      source: { type: "dynamic" },
       description: {
         component: dedent`
           Renders a semantic checkbox input (\`<input type="checkbox">\`) with configurable size and label options.
@@ -93,12 +94,10 @@ const meta: Meta<typeof Checkbox> = {
       },
     },
   },
-};
+});
 
-export default meta;
-type Story = StoryObj<typeof Checkbox>;
-
-export const Default: Story = {
+export const Default = meta.story({
+  render: (args) => <Checkbox {...args} />,
   args: {
     name: "default",
     label: "Default Checkbox",
@@ -110,9 +109,10 @@ export const Default: Story = {
       },
     },
   },
-};
+});
 
-export const LabelOnly: Story = {
+export const LabelOnly = meta.story({
+  render: (args) => <Checkbox {...args} />,
   args: {
     name: "label-only",
     label: "I agree to the terms and conditions",
@@ -127,9 +127,9 @@ export const LabelOnly: Story = {
       },
     },
   },
-};
+});
 
-export const ChildrenOnly: Story = {
+export const ChildrenOnly = meta.story({
   args: {
     name: "children-only",
   },
@@ -150,9 +150,9 @@ export const ChildrenOnly: Story = {
       },
     },
   },
-};
+});
 
-export const LabelAndChildren: Story = {
+export const LabelAndChildren = meta.story({
   args: {
     name: "label-and-children",
     label: "Premium subscription option at $99 per month",
@@ -179,9 +179,10 @@ export const LabelAndChildren: Story = {
       },
     },
   },
-};
+});
 
-export const Checked: Story = {
+export const Checked = meta.story({
+  render: (args) => <Checkbox {...args} />,
   args: {
     name: "checked",
     label: "Pre-selected option",
@@ -196,9 +197,9 @@ export const Checked: Story = {
       },
     },
   },
-};
+});
 
-export const SizeComparison: Story = {
+export const SizeComparison = meta.story({
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
       <Checkbox name="size-comparison" label="Small checkbox" size="small" />
@@ -213,9 +214,9 @@ export const SizeComparison: Story = {
       },
     },
   },
-};
+});
 
-export const MultipleCheckboxes: Story = {
+export const MultipleCheckboxes = meta.story({
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
       <Checkbox name="interests" label="Music" />
@@ -234,9 +235,10 @@ export const MultipleCheckboxes: Story = {
       },
     },
   },
-};
+});
 
-export const LongLabel: Story = {
+export const LongLabel = meta.story({
+  render: (args) => <Checkbox {...args} />,
   args: {
     name: "long-label",
     label:
@@ -256,9 +258,9 @@ export const LongLabel: Story = {
       </div>
     ),
   ],
-};
+});
 
-export const RichContent: Story = {
+export const RichContent = meta.story({
   args: {
     name: "rich-content",
     label: "Subscribe to newsletter",
@@ -281,4 +283,4 @@ export const RichContent: Story = {
       },
     },
   },
-};
+});

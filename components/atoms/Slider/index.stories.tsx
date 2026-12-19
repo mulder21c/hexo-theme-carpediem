@@ -1,31 +1,39 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type PropsWithChildren } from "react";
 import { expect, waitFor, within } from "storybook/test";
 import dedent from "ts-dedent";
+import preview from "../../../.storybook/preview";
 import Slider from "./index";
-import type { SliderProps } from "./type";
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import type { SliderManagerInstance } from "./type";
 
-function ManagedSlider(props: SliderProps) {
+function SliderInitializer({ children }: PropsWithChildren) {
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const root = containerRef.current?.firstElementChild;
+    const roots = containerRef.current?.querySelectorAll('[data-component="slider"]');
     const SliderManager = window.SliderManager;
-    if (!(root instanceof Element) || SliderManager === undefined) {
+    if (!roots || SliderManager === undefined) {
       return undefined;
     }
-    const manager = new SliderManager(root);
-    return () => manager.destroy();
-  });
+
+    const managers: SliderManagerInstance[] = [];
+    try {
+      roots.forEach((root) => managers.push(new SliderManager(root)));
+    } catch (error) {
+      managers.forEach((manager) => manager.destroy());
+      throw error;
+    }
+
+    return () => managers.forEach((manager) => manager.destroy());
+  }, []);
 
   return (
-    <div ref={containerRef} style={{ width: "100%", height: "100%" }}>
-      <Slider {...props} />
+    <div ref={containerRef} style={{ width: "min(32rem, 90vw)", padding: "3rem 2rem" }}>
+      {children}
     </div>
   );
 }
 
-const meta: Meta<typeof Slider> = {
+const meta = preview.meta({
   title: "Atoms/Slider",
   component: Slider,
   args: {
@@ -67,6 +75,7 @@ const meta: Meta<typeof Slider> = {
   },
   parameters: {
     docs: {
+      source: { type: "dynamic" },
       description: {
         component: dedent`
           Slider renders one native \`<input type="range">\` as a static SSR form control and delegates browser interaction to an explicitly created \`SliderManager\` from \`slider.ui.ts\`.
@@ -193,19 +202,16 @@ const meta: Meta<typeof Slider> = {
     },
   },
   decorators: [
-    (Story) => (
-      <div style={{ width: "min(32rem, 90vw)", padding: "3rem 2rem" }}>
+    (Story, { id, args }) => (
+      <SliderInitializer key={JSON.stringify([id, args])}>
         <Story />
-      </div>
+      </SliderInitializer>
     ),
   ],
-};
+});
 
-export default meta;
-type Story = StoryObj<typeof Slider>;
-
-export const Default: Story = {
-  render: (args) => <ManagedSlider {...args} />,
+export const Default = meta.story({
+  render: (args) => <Slider {...args} />,
   play: async ({ canvasElement, userEvent, step }) => {
     const canvas = within(canvasElement);
     const input = canvas.getByRole("slider", { name: "Volume" });
@@ -249,36 +255,36 @@ export const Default: Story = {
       expect(input).toHaveValue("50");
     });
   },
-};
+});
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   render: (args) => (
     <div style={{ display: "grid", gap: "2.5rem" }}>
-      <ManagedSlider {...args} size="small" aria-label="Small Slider" />
-      <ManagedSlider {...args} size="medium" aria-label="Medium Slider" />
-      <ManagedSlider {...args} size="large" aria-label="Large Slider" />
+      <Slider {...args} size="small" aria-label="Small Slider" />
+      <Slider {...args} size="medium" aria-label="Medium Slider" />
+      <Slider {...args} size="large" aria-label="Large Slider" />
     </div>
   ),
   parameters: {
     controls: { exclude: ["size"] },
     viewMode: "docs",
   },
-};
+});
 
-export const Vertical: Story = {
+export const Vertical = meta.story({
   render: (args) => (
     <div style={{ height: "20rem", width: "3rem" }}>
-      <ManagedSlider {...args} orientation="vertical" aria-label="Vertical Slider" />
+      <Slider {...args} orientation="vertical" aria-label="Vertical Slider" />
     </div>
   ),
   parameters: { controls: { exclude: ["orientation"] } },
-};
+});
 
-export const Marks: Story = {
+export const Marks = meta.story({
   render: (args) => (
     <div style={{ display: "grid", gap: "4rem" }}>
-      <ManagedSlider {...args} marks aria-label="Automatic marks" />
-      <ManagedSlider
+      <Slider {...args} marks aria-label="Automatic marks" />
+      <Slider
         {...args}
         marks={[
           { value: 0, label: "Mute" },
@@ -287,7 +293,7 @@ export const Marks: Story = {
         ]}
         aria-label="Custom marks"
       />
-      <ManagedSlider
+      <Slider
         {...args}
         step={null}
         value={50}
@@ -307,7 +313,7 @@ export const Marks: Story = {
         }}
       >
         <div style={{ height: "100%", width: "3rem" }}>
-          <ManagedSlider
+          <Slider
             {...args}
             orientation="vertical"
             marks
@@ -315,7 +321,7 @@ export const Marks: Story = {
           />
         </div>
         <div style={{ height: "100%", minWidth: "8rem" }}>
-          <ManagedSlider
+          <Slider
             {...args}
             orientation="vertical"
             marks={[
@@ -331,6 +337,24 @@ export const Marks: Story = {
   ),
   parameters: {
     controls: { exclude: ["marks", "step", "orientation"] },
+    docs: {
+      source: {
+        transform: async (source) => {
+          const [prettier, babel, estree] = await Promise.all([
+            import("prettier/standalone"),
+            import("prettier/plugins/babel"),
+            import("prettier/plugins/estree"),
+          ]);
+
+          return prettier.format(source, {
+            parser: "babel",
+            plugins: [babel, estree],
+            printWidth: 90,
+            singleAttributePerLine: true,
+          });
+        },
+      },
+    },
     viewMode: "docs",
   },
   play: async ({ canvasElement, step }) => {
@@ -392,42 +416,42 @@ export const Marks: Story = {
       });
     });
   },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: { disabled: true },
-  render: (args) => <ManagedSlider {...args} />,
+  render: (args) => <Slider {...args} />,
   play: async ({ canvasElement, userEvent }) => {
     const input = within(canvasElement).getByRole("slider", { name: "Volume" });
     await userEvent.keyboard("{End}");
     expect(input).toBeDisabled();
     expect(input).toHaveValue("40");
   },
-};
+});
 
-export const LongLabels: Story = {
+export const LongLabels = meta.story({
   args: {
     marks: [
       { value: 0, label: "A long minimum label that remains fully visible" },
       { value: 100, label: "A long maximum label that may need consumer space" },
     ],
   },
-  render: (args) => <ManagedSlider {...args} />,
+  render: (args) => <Slider {...args} />,
   parameters: { controls: { exclude: ["marks"] }, viewMode: "docs" },
-};
+});
 
-export const RTL: Story = {
+export const RTL = meta.story({
   render: (args) => (
     <div dir="rtl">
-      <ManagedSlider {...args} aria-label="RTL physical-axis Slider" />
+      <Slider {...args} aria-label="RTL physical-axis Slider" />
     </div>
   ),
   parameters: { viewMode: "docs" },
-};
+});
 
-export const AdaptivePresentation: Story = {
+export const AdaptivePresentation = meta.story({
   args: { marks: true },
-  render: (args) => <ManagedSlider {...args} />,
+  render: (args) => <Slider {...args} />,
   parameters: {
     docs: {
       description: {
@@ -437,12 +461,12 @@ export const AdaptivePresentation: Story = {
     },
     viewMode: "docs",
   },
-};
+});
 
-export const FormReset: Story = {
+export const FormReset = meta.story({
   render: (args) => (
     <form>
-      <ManagedSlider {...args} />
+      <Slider {...args} />
       <button type="reset" style={{ marginTop: "2rem" }}>
         Reset value
       </button>
@@ -461,4 +485,4 @@ export const FormReset: Story = {
       await waitFor(() => expect(input).toHaveValue("40"));
     });
   },
-};
+});

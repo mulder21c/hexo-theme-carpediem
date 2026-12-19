@@ -1,13 +1,56 @@
-import { useEffect } from "react";
-import { useArgs } from "storybook/preview-api";
+import { useEffect, useRef, type PropsWithChildren } from "react";
 import { expect, waitFor, within } from "storybook/test";
 import dedent from "ts-dedent";
+import preview from "../../../.storybook/preview";
 import { HIDE_DELAY, SHOW_DELAY, TRANSITION_DURATION } from "./tooltip.ui";
 import Tooltip from "./index";
 import type { TooltipConfig } from "./type";
-import type { Meta, StoryObj } from "@storybook/react-vite";
 
-const meta: Meta<typeof Tooltip> = {
+type TooltipInitializerProps = PropsWithChildren<
+  Pick<TooltipConfig, "placement" | "alignment" | "purpose"> & {
+    syncConfig: boolean;
+  }
+>;
+
+function TooltipInitializer({
+  placement = "top",
+  alignment = "center",
+  purpose = "description",
+  syncConfig,
+  children,
+}: TooltipInitializerProps) {
+  const root = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    window.tooltip?.destroy();
+
+    if (syncConfig) {
+      root.current
+        ?.querySelectorAll<HTMLElement>('[role="tooltip"]')
+        .forEach((tooltip) => {
+          tooltip.setAttribute("data-placement", placement);
+          tooltip.setAttribute("data-alignment", alignment);
+          tooltip.setAttribute("data-purpose", purpose);
+        });
+    }
+
+    const manager = new window.TooltipManager();
+    window.tooltip = manager;
+
+    return () => {
+      if (window.tooltip === manager) {
+        manager.destroy();
+      }
+    };
+  }, [placement, alignment, purpose, syncConfig]);
+
+  return <div ref={root}>{children}</div>;
+}
+
+const longTextContent =
+  "This is a tooltip with a much longer text content to demonstrate how the tooltip handles extended descriptions and multiple lines of information.";
+
+const meta = preview.meta({
   title: "Atoms/Tooltip",
   component: Tooltip,
   argTypes: {
@@ -45,6 +88,7 @@ const meta: Meta<typeof Tooltip> = {
   },
   parameters: {
     docs: {
+      source: { type: "dynamic" },
       description: {
         component: dedent`
           Tooltip component provides an overlay that displays additional information or descriptions for trigger elements. <br>
@@ -87,25 +131,29 @@ const meta: Meta<typeof Tooltip> = {
     layout: "fullscreen",
   },
   decorators: [
-    (Story) => (
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-          padding: "70px",
-        }}
+    (Story, { args, parameters }) => (
+      <TooltipInitializer
+        placement={args.placement}
+        alignment={args.alignment}
+        purpose={args.purpose}
+        syncConfig={parameters.syncTooltipConfig !== false}
       >
-        <Story />
-      </div>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            padding: "70px",
+          }}
+        >
+          <Story />
+        </div>
+      </TooltipInitializer>
     ),
   ],
-};
+});
 
-export default meta;
-type Story = StoryObj<typeof Tooltip>;
-
-export const Default: Story = {
+export const Default = meta.story({
   parameters: {
     docs: {
       description: {
@@ -114,39 +162,16 @@ export const Default: Story = {
       },
     },
   },
-  render: function (args) {
-    const [options] = useArgs<TooltipConfig>();
-
-    useEffect(() => {
-      if (window?.tooltip) {
-        window.tooltip.destroy();
-
-        const tooltip = document.querySelector<HTMLElement>(`[role="tooltip"]`);
-        tooltip?.setAttribute("data-placement", options.placement);
-        tooltip?.setAttribute("data-alignment", options.alignment);
-        tooltip?.setAttribute("data-purpose", options.purpose || "description");
-
-        window.tooltip = new window.TooltipManager();
-      } else {
-        window.tooltip = new window.TooltipManager();
-      }
-
-      return () => {
-        window.tooltip.destroy();
-      };
-    }, [options.placement, options.alignment, options.purpose]);
-
-    return (
-      <Tooltip {...options}>
-        <Tooltip.Trigger>
-          <button id={args.triggerId} type="button">
-            Trigger
-          </button>
-        </Tooltip.Trigger>
-        <Tooltip.Content>This is description.</Tooltip.Content>
-      </Tooltip>
-    );
-  },
+  render: (args) => (
+    <Tooltip {...args}>
+      <Tooltip.Trigger>
+        <button id={args.triggerId} type="button">
+          Trigger
+        </button>
+      </Tooltip.Trigger>
+      <Tooltip.Content>This is description.</Tooltip.Content>
+    </Tooltip>
+  ),
   play: async ({ args, canvasElement, userEvent }) => {
     const canvas = within(canvasElement);
     const isLabelPurpose = args.purpose === "label";
@@ -226,9 +251,9 @@ export const Default: Story = {
       { timeout: 200 },
     );
   },
-};
+});
 
-export const AsLabel: Story = {
+export const AsLabel = meta.story({
   args: {
     triggerId: "tooltip-as-label",
     placement: "top",
@@ -256,39 +281,16 @@ export const AsLabel: Story = {
       },
     },
   },
-  render: function (args) {
-    const [options] = useArgs<TooltipConfig>();
-
-    useEffect(() => {
-      if (window?.tooltip) {
-        window.tooltip.destroy();
-
-        const tooltip = document.querySelector<HTMLElement>(`[role="tooltip"]`);
-        tooltip?.setAttribute("data-placement", options.placement);
-        tooltip?.setAttribute("data-alignment", options.alignment);
-        tooltip?.setAttribute("data-purpose", "label");
-
-        window.tooltip = new window.TooltipManager();
-      } else {
-        window.tooltip = new window.TooltipManager();
-      }
-
-      return () => {
-        window.tooltip.destroy();
-      };
-    }, [options.placement, options.alignment]);
-
-    return (
-      <Tooltip {...options} purpose="label">
-        <Tooltip.Trigger>
-          <button id={args.triggerId} type="button">
-            <span aria-hidden="true">+</span>
-          </button>
-        </Tooltip.Trigger>
-        <Tooltip.Content>Add item</Tooltip.Content>
-      </Tooltip>
-    );
-  },
+  render: (args) => (
+    <Tooltip {...args} purpose="label">
+      <Tooltip.Trigger>
+        <button id={args.triggerId} type="button">
+          <span aria-hidden="true">+</span>
+        </button>
+      </Tooltip.Trigger>
+      <Tooltip.Content>Add item</Tooltip.Content>
+    </Tooltip>
+  ),
   play: async ({ canvasElement, userEvent }) => {
     const canvas = within(canvasElement);
 
@@ -341,12 +343,9 @@ export const AsLabel: Story = {
     );
     expect(tooltip.hidden).toBe(false);
   },
-};
+});
 
-const longTextContent =
-  "This is a tooltip with a much longer text content to demonstrate how the tooltip handles extended descriptions and multiple lines of information.";
-
-export const WithLongText: Story = {
+export const WithLongText = meta.story({
   args: {
     triggerId: "tooltip-long-text",
     placement: "top",
@@ -366,39 +365,16 @@ export const WithLongText: Story = {
       </div>
     ),
   ],
-  render: function (args) {
-    const [options] = useArgs<TooltipConfig>();
-
-    useEffect(() => {
-      if (window?.tooltip) {
-        window.tooltip.destroy();
-
-        const tooltip = document.querySelector<HTMLElement>(`[role="tooltip"]`);
-        tooltip?.setAttribute("data-placement", options.placement);
-        tooltip?.setAttribute("data-alignment", options.alignment);
-        tooltip?.setAttribute("data-purpose", "description");
-
-        window.tooltip = new window.TooltipManager();
-      } else {
-        window.tooltip = new window.TooltipManager();
-      }
-
-      return () => {
-        window.tooltip.destroy();
-      };
-    }, [options.placement, options.alignment]);
-
-    return (
-      <Tooltip {...args} purpose="description">
-        <Tooltip.Trigger>
-          <button id={args.triggerId} type="button">
-            Hover for long text
-          </button>
-        </Tooltip.Trigger>
-        <Tooltip.Content>{longTextContent}</Tooltip.Content>
-      </Tooltip>
-    );
-  },
+  render: (args) => (
+    <Tooltip {...args} purpose="description">
+      <Tooltip.Trigger>
+        <button id={args.triggerId} type="button">
+          Hover for long text
+        </button>
+      </Tooltip.Trigger>
+      <Tooltip.Content>{longTextContent}</Tooltip.Content>
+    </Tooltip>
+  ),
   play: async ({ canvasElement, userEvent }) => {
     const canvas = within(canvasElement);
     const trigger = canvas.getByRole("button", { name: "Hover for long text" });
@@ -412,9 +388,9 @@ export const WithLongText: Story = {
       { timeout: SHOW_DELAY + 150 },
     );
   },
-};
+});
 
-export const WithDifferentTriggers: Story = {
+export const WithDifferentTriggers = meta.story({
   parameters: {
     docs: {
       description: {
@@ -431,63 +407,40 @@ export const WithDifferentTriggers: Story = {
       </div>
     ),
   ],
-  render: function () {
-    const [options] = useArgs<TooltipConfig>();
+  render: () => (
+    <>
+      <Tooltip triggerId="tooltip-button" placement="top" alignment="center">
+        <Tooltip.Trigger>
+          <button id="tooltip-button" type="button">
+            Button trigger
+          </button>
+        </Tooltip.Trigger>
+        <Tooltip.Content>Tooltip on button</Tooltip.Content>
+      </Tooltip>
 
-    useEffect(() => {
-      if (window?.tooltip) {
-        window.tooltip.destroy();
+      <Tooltip triggerId="tooltip-link" placement="top" alignment="center">
+        <Tooltip.Trigger>
+          {/* oxlint-disable-next-line jsx-a11y-js/anchor-is-valid -- The example uses a placeholder URL. */}
+          <a id="tooltip-link" href="#" target="_blank">
+            Link trigger
+          </a>
+        </Tooltip.Trigger>
+        <Tooltip.Content>Tooltip on link</Tooltip.Content>
+      </Tooltip>
 
-        const tooltip = document.querySelector<HTMLElement>(`[role="tooltip"]`);
-        tooltip?.setAttribute("data-placement", options.placement);
-        tooltip?.setAttribute("data-alignment", options.alignment);
-        tooltip?.setAttribute("data-purpose", "description");
-
-        window.tooltip = new window.TooltipManager();
-      } else {
-        window.tooltip = new window.TooltipManager();
-      }
-
-      return () => {
-        window.tooltip.destroy();
-      };
-    }, [options.placement, options.alignment]);
-
-    return (
-      <>
-        <Tooltip triggerId="tooltip-button" placement="top" alignment="center">
-          <Tooltip.Trigger>
-            <button id="tooltip-button" type="button">
-              Button trigger
-            </button>
-          </Tooltip.Trigger>
-          <Tooltip.Content>Tooltip on button</Tooltip.Content>
-        </Tooltip>
-
-        <Tooltip triggerId="tooltip-link" placement="top" alignment="center">
-          <Tooltip.Trigger>
-            {/* eslint-disable-next-line jsx-a11y/anchor-is-valid */}
-            <a id="tooltip-link" href="#" target="_blank">
-              Link trigger
-            </a>
-          </Tooltip.Trigger>
-          <Tooltip.Content>Tooltip on link</Tooltip.Content>
-        </Tooltip>
-
-        <Tooltip triggerId="tooltip-input" placement="top" alignment="center">
-          <Tooltip.Trigger>
-            <input
-              id="tooltip-input"
-              type="text"
-              placeholder="Input trigger"
-              style={{ padding: "8px" }}
-            />
-          </Tooltip.Trigger>
-          <Tooltip.Content>Tooltip on input field</Tooltip.Content>
-        </Tooltip>
-      </>
-    );
-  },
+      <Tooltip triggerId="tooltip-input" placement="top" alignment="center">
+        <Tooltip.Trigger>
+          <input
+            id="tooltip-input"
+            type="text"
+            placeholder="Input trigger"
+            style={{ padding: "8px" }}
+          />
+        </Tooltip.Trigger>
+        <Tooltip.Content>Tooltip on input field</Tooltip.Content>
+      </Tooltip>
+    </>
+  ),
   play: async ({ canvasElement, userEvent }) => {
     const canvas = within(canvasElement);
 
@@ -520,88 +473,66 @@ export const WithDifferentTriggers: Story = {
       { timeout: 150 },
     );
   },
-};
+});
 
-export const MultipleTooltips: Story = {
+export const MultipleTooltips = meta.story({
   parameters: {
+    syncTooltipConfig: false,
     docs: {
       description: {
         story: "Multiple tooltips on the same page with different configurations",
       },
     },
   },
-  render: function () {
-    const [options] = useArgs<TooltipConfig>();
+  render: () => (
+    <div
+      style={{
+        display: "flex",
+        gap: "40px",
+        flexDirection: "column",
+      }}
+    >
+      <div style={{ display: "flex", gap: "20px" }}>
+        <Tooltip triggerId="tooltip-multi-1" placement="top" alignment="center">
+          <Tooltip.Trigger>
+            <button id="tooltip-multi-1" type="button">
+              Tooltip 1
+            </button>
+          </Tooltip.Trigger>
+          <Tooltip.Content>First tooltip</Tooltip.Content>
+        </Tooltip>
 
-    useEffect(() => {
-      if (window?.tooltip) {
-        window.tooltip.destroy();
+        <Tooltip triggerId="tooltip-multi-2" placement="bottom" alignment="start">
+          <Tooltip.Trigger>
+            <button id="tooltip-multi-2" type="button">
+              Tooltip 2
+            </button>
+          </Tooltip.Trigger>
+          <Tooltip.Content>Second tooltip with different placement</Tooltip.Content>
+        </Tooltip>
 
-        const tooltip = document.querySelector<HTMLElement>(`[role="tooltip"]`);
-        tooltip?.setAttribute("data-placement", options.placement);
-        tooltip?.setAttribute("data-alignment", options.alignment);
-        tooltip?.setAttribute("data-purpose", "description");
-
-        window.tooltip = new window.TooltipManager();
-      } else {
-        window.tooltip = new window.TooltipManager();
-      }
-
-      return () => {
-        window.tooltip.destroy();
-      };
-    }, [options.placement, options.alignment]);
-
-    return (
-      <div
-        style={{
-          display: "flex",
-          gap: "40px",
-          flexDirection: "column",
-        }}
-      >
-        <div style={{ display: "flex", gap: "20px" }}>
-          <Tooltip triggerId="tooltip-multi-1" placement="top" alignment="center">
-            <Tooltip.Trigger>
-              <button id="tooltip-multi-1" type="button">
-                Tooltip 1
-              </button>
-            </Tooltip.Trigger>
-            <Tooltip.Content>First tooltip</Tooltip.Content>
-          </Tooltip>
-
-          <Tooltip triggerId="tooltip-multi-2" placement="bottom" alignment="start">
-            <Tooltip.Trigger>
-              <button id="tooltip-multi-2" type="button">
-                Tooltip 2
-              </button>
-            </Tooltip.Trigger>
-            <Tooltip.Content>Second tooltip with different placement</Tooltip.Content>
-          </Tooltip>
-
-          <Tooltip triggerId="tooltip-multi-3" placement="left" alignment="center">
-            <Tooltip.Trigger>
-              <button id="tooltip-multi-3" type="button">
-                Tooltip 3
-              </button>
-            </Tooltip.Trigger>
-            <Tooltip.Content>Third tooltip</Tooltip.Content>
-          </Tooltip>
-        </div>
-
-        <div style={{ display: "flex", gap: "20px" }}>
-          <Tooltip triggerId="tooltip-multi-4" placement="right" alignment="end">
-            <Tooltip.Trigger>
-              <button id="tooltip-multi-4" type="button">
-                Tooltip 4
-              </button>
-            </Tooltip.Trigger>
-            <Tooltip.Content>Fourth tooltip</Tooltip.Content>
-          </Tooltip>
-        </div>
+        <Tooltip triggerId="tooltip-multi-3" placement="left" alignment="center">
+          <Tooltip.Trigger>
+            <button id="tooltip-multi-3" type="button">
+              Tooltip 3
+            </button>
+          </Tooltip.Trigger>
+          <Tooltip.Content>Third tooltip</Tooltip.Content>
+        </Tooltip>
       </div>
-    );
-  },
+
+      <div style={{ display: "flex", gap: "20px" }}>
+        <Tooltip triggerId="tooltip-multi-4" placement="right" alignment="end">
+          <Tooltip.Trigger>
+            <button id="tooltip-multi-4" type="button">
+              Tooltip 4
+            </button>
+          </Tooltip.Trigger>
+          <Tooltip.Content>Fourth tooltip</Tooltip.Content>
+        </Tooltip>
+      </div>
+    </div>
+  ),
   play: async ({ canvasElement, userEvent }) => {
     const canvas = within(canvasElement);
     const first = canvas.getByRole("button", { name: "Tooltip 1" });
@@ -617,4 +548,4 @@ export const MultipleTooltips: Story = {
 
     await userEvent.unhover(first);
   },
-};
+});

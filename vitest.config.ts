@@ -97,7 +97,6 @@ export default defineConfig({
               { browser: "webkit" },
             ],
           },
-          setupFiles: [".storybook/vitest.setup.ts"],
         },
       },
     ],

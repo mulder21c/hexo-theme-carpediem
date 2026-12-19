@@ -1,62 +1,50 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, type PropsWithChildren } from "react";
 import { expect, waitFor, within } from "storybook/test";
 import dedent from "ts-dedent";
+import preview from "../../../.storybook/preview";
 import layoutImageUrl from "./__tests__/fixtures/layout-image.svg?no-inline";
 import Accordion from "./index";
-import type { AccordionProps } from "./type";
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import type { AccordionManagerInstance } from "./type";
 
-function ManagedAccordion({
-  children,
-  size,
-  variant,
-  icon,
-}: {
-  children?: ReactNode;
-  size?: AccordionProps["size"];
-  variant?: AccordionProps["variant"];
-  icon?: AccordionProps["icon"];
-}) {
+function AccordionInitializer({ children }: PropsWithChildren) {
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const root = containerRef.current?.firstElementChild;
+    const roots = containerRef.current?.querySelectorAll('[data-component="accordion"]');
     const AccordionManager = window.AccordionManager;
-    if (!(root instanceof Element) || !AccordionManager) return undefined;
-    const manager = new AccordionManager(root);
-    return () => manager.destroy();
+    if (!roots || AccordionManager === undefined) {
+      return undefined;
+    }
+
+    const managers: AccordionManagerInstance[] = [];
+    try {
+      roots.forEach((root) => managers.push(new AccordionManager(root)));
+    } catch (error) {
+      managers.forEach((manager) => manager.destroy());
+      throw error;
+    }
+
+    return () => managers.forEach((manager) => manager.destroy());
   }, []);
 
-  return (
-    <div ref={containerRef}>
-      <Accordion size={size} variant={variant} icon={icon}>
-        {children ?? [
-          <Accordion.Item key="first">
-            <Accordion.Header>First question</Accordion.Header>
-            <Accordion.Panel>First answer</Accordion.Panel>
-          </Accordion.Item>,
-          <Accordion.Item key="second" defaultOpen>
-            <Accordion.Header>Second question</Accordion.Header>
-            <Accordion.Panel>Second answer</Accordion.Panel>
-          </Accordion.Item>,
-        ]}
-      </Accordion>
-    </div>
-  );
+  return <div ref={containerRef}>{children}</div>;
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Molecules/Accordion",
   component: Accordion,
   decorators: [
     (Story) => (
-      <div style={{ minWidth: "320px", width: "100%" }}>
-        <Story />
-      </div>
+      <AccordionInitializer>
+        <div style={{ minWidth: "320px", width: "100%" }}>
+          <Story />
+        </div>
+      </AccordionInitializer>
     ),
   ],
   parameters: {
     docs: {
+      source: { type: "dynamic" },
       description: {
         component: dedent`
           Renders expandable sections composed of headers and panels. Items can
@@ -132,13 +120,21 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof Accordion>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
-  render: () => <ManagedAccordion />,
+export const Default = meta.story({
+  render: () => (
+    <Accordion>
+      <Accordion.Item>
+        <Accordion.Header>First question</Accordion.Header>
+        <Accordion.Panel>First answer</Accordion.Panel>
+      </Accordion.Item>
+      <Accordion.Item defaultOpen>
+        <Accordion.Header>Second question</Accordion.Header>
+        <Accordion.Panel>Second answer</Accordion.Panel>
+      </Accordion.Item>
+    </Accordion>
+  ),
   play: async ({ canvasElement, userEvent, step }) => {
     const canvas = within(canvasElement);
     const first = canvas.getByRole("button", { name: "First question" });
@@ -186,11 +182,11 @@ export const Default: Story = {
       await expect(secondPanel).toBeVisible();
     });
   },
-};
+});
 
-export const MixedGroups: Story = {
+export const MixedGroups = meta.story({
   render: () => (
-    <ManagedAccordion>
+    <Accordion>
       <Accordion.Group>
         <Accordion.Item>
           <Accordion.Header>Single first</Accordion.Header>
@@ -219,7 +215,7 @@ export const MixedGroups: Story = {
         <Accordion.Header>Independent second</Accordion.Header>
         <Accordion.Panel>Independent second answer</Accordion.Panel>
       </Accordion.Item>
-    </ManagedAccordion>
+    </Accordion>
   ),
   parameters: {
     docs: {
@@ -270,66 +266,17 @@ export const MixedGroups: Story = {
     await expect(multipleFirst).toHaveAttribute("aria-expanded", "true");
     await expect(independentFirst).toHaveAttribute("aria-expanded", "true");
   },
-};
+});
 
-function ComparisonExamples({ mode }: { mode: "size" | "variant" }): ReactNode {
-  const examples =
-    mode === "size"
-      ? (["small", "medium", "large"] as const).map((size) => ({
-          size,
-          variant: "divided" as const,
-        }))
-      : (["divided", "outlined", "filled"] as const).map((variant) => ({
-          size: "medium" as const,
-          variant,
-        }));
-  return (
-    <div
-      style={{
-        width: "100%",
-        maxWidth: "72rem",
-        margin: "0 auto",
-        display: "grid",
-        gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 16rem), 1fr))",
-        gap: "var(--spacing-2xl)",
-        alignItems: "start",
-      }}
-    >
-      {examples.map(({ size, variant }) => (
-        <section
-          key={`${size}-${variant}`}
-          data-testid={`${size}-${variant}`}
-          style={{ minWidth: 0, display: "grid", gap: "var(--spacing-sm)" }}
-        >
-          <h3 style={{ margin: 0, textTransform: "capitalize" }}>
-            {mode === "size" ? size : variant}
-            {((mode === "size" && size === "medium") ||
-              (mode === "variant" && variant === "divided")) &&
-              " (default)"}
-          </h3>
-          <ManagedAccordion size={size} variant={variant}>
-            <Accordion.Item>
-              <Accordion.Header>First question</Accordion.Header>
-              <Accordion.Panel>First answer</Accordion.Panel>
-            </Accordion.Item>
-            <Accordion.Item defaultOpen>
-              <Accordion.Header>Second question</Accordion.Header>
-              <Accordion.Panel>Second answer</Accordion.Panel>
-            </Accordion.Item>
-            <Accordion.Item>
-              <Accordion.Header>Third question</Accordion.Header>
-              <Accordion.Panel>Third answer</Accordion.Panel>
-            </Accordion.Item>
-          </ManagedAccordion>
-        </section>
-      ))}
-    </div>
-  );
-}
-
-const playComparison: NonNullable<Story["play"]> = async ({
+const playComparison = async ({
   canvasElement,
   userEvent,
+}: {
+  canvasElement: HTMLElement;
+  userEvent: {
+    click: (element: Element) => Promise<void>;
+    keyboard: (keys: string) => Promise<void>;
+  };
 }) => {
   const canvas = within(canvasElement);
   let checkedExamples = 0;
@@ -375,27 +322,173 @@ const playComparison: NonNullable<Story["play"]> = async ({
   await expect(checkedExamples).toBe(3);
 };
 
-export const Size: Story = {
-  render: () => <ComparisonExamples mode="size" />,
+export const Size = meta.story({
+  render: () => (
+    <div
+      style={{
+        width: "100%",
+        maxWidth: "72rem",
+        margin: "0 auto",
+        display: "grid",
+        gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 16rem), 1fr))",
+        gap: "var(--spacing-2xl)",
+        alignItems: "start",
+      }}
+    >
+      <section
+        data-testid="small-divided"
+        style={{ minWidth: 0, display: "grid", gap: "var(--spacing-sm)" }}
+      >
+        <h3 style={{ margin: 0, textTransform: "capitalize" }}>small</h3>
+        <Accordion size="small" variant="divided">
+          <Accordion.Item>
+            <Accordion.Header>First question</Accordion.Header>
+            <Accordion.Panel>First answer</Accordion.Panel>
+          </Accordion.Item>
+          <Accordion.Item defaultOpen>
+            <Accordion.Header>Second question</Accordion.Header>
+            <Accordion.Panel>Second answer</Accordion.Panel>
+          </Accordion.Item>
+          <Accordion.Item>
+            <Accordion.Header>Third question</Accordion.Header>
+            <Accordion.Panel>Third answer</Accordion.Panel>
+          </Accordion.Item>
+        </Accordion>
+      </section>
+      <section
+        data-testid="medium-divided"
+        style={{ minWidth: 0, display: "grid", gap: "var(--spacing-sm)" }}
+      >
+        <h3 style={{ margin: 0, textTransform: "capitalize" }}>medium (default)</h3>
+        <Accordion size="medium" variant="divided">
+          <Accordion.Item>
+            <Accordion.Header>First question</Accordion.Header>
+            <Accordion.Panel>First answer</Accordion.Panel>
+          </Accordion.Item>
+          <Accordion.Item defaultOpen>
+            <Accordion.Header>Second question</Accordion.Header>
+            <Accordion.Panel>Second answer</Accordion.Panel>
+          </Accordion.Item>
+          <Accordion.Item>
+            <Accordion.Header>Third question</Accordion.Header>
+            <Accordion.Panel>Third answer</Accordion.Panel>
+          </Accordion.Item>
+        </Accordion>
+      </section>
+      <section
+        data-testid="large-divided"
+        style={{ minWidth: 0, display: "grid", gap: "var(--spacing-sm)" }}
+      >
+        <h3 style={{ margin: 0, textTransform: "capitalize" }}>large</h3>
+        <Accordion size="large" variant="divided">
+          <Accordion.Item>
+            <Accordion.Header>First question</Accordion.Header>
+            <Accordion.Panel>First answer</Accordion.Panel>
+          </Accordion.Item>
+          <Accordion.Item defaultOpen>
+            <Accordion.Header>Second question</Accordion.Header>
+            <Accordion.Panel>Second answer</Accordion.Panel>
+          </Accordion.Item>
+          <Accordion.Item>
+            <Accordion.Header>Third question</Accordion.Header>
+            <Accordion.Panel>Third answer</Accordion.Panel>
+          </Accordion.Item>
+        </Accordion>
+      </section>
+    </div>
+  ),
   parameters: {
     layout: "padded",
     docs: { description: { story: "Compare the three sizes using the default style." } },
   },
   play: playComparison,
-};
+});
 
-export const Variant: Story = {
-  render: () => <ComparisonExamples mode="variant" />,
+export const Variant = meta.story({
+  render: () => (
+    <div
+      style={{
+        width: "100%",
+        maxWidth: "72rem",
+        margin: "0 auto",
+        display: "grid",
+        gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 16rem), 1fr))",
+        gap: "var(--spacing-2xl)",
+        alignItems: "start",
+      }}
+    >
+      <section
+        data-testid="medium-divided"
+        style={{ minWidth: 0, display: "grid", gap: "var(--spacing-sm)" }}
+      >
+        <h3 style={{ margin: 0, textTransform: "capitalize" }}>divided (default)</h3>
+        <Accordion size="medium" variant="divided">
+          <Accordion.Item>
+            <Accordion.Header>First question</Accordion.Header>
+            <Accordion.Panel>First answer</Accordion.Panel>
+          </Accordion.Item>
+          <Accordion.Item defaultOpen>
+            <Accordion.Header>Second question</Accordion.Header>
+            <Accordion.Panel>Second answer</Accordion.Panel>
+          </Accordion.Item>
+          <Accordion.Item>
+            <Accordion.Header>Third question</Accordion.Header>
+            <Accordion.Panel>Third answer</Accordion.Panel>
+          </Accordion.Item>
+        </Accordion>
+      </section>
+      <section
+        data-testid="medium-outlined"
+        style={{ minWidth: 0, display: "grid", gap: "var(--spacing-sm)" }}
+      >
+        <h3 style={{ margin: 0, textTransform: "capitalize" }}>outlined</h3>
+        <Accordion size="medium" variant="outlined">
+          <Accordion.Item>
+            <Accordion.Header>First question</Accordion.Header>
+            <Accordion.Panel>First answer</Accordion.Panel>
+          </Accordion.Item>
+          <Accordion.Item defaultOpen>
+            <Accordion.Header>Second question</Accordion.Header>
+            <Accordion.Panel>Second answer</Accordion.Panel>
+          </Accordion.Item>
+          <Accordion.Item>
+            <Accordion.Header>Third question</Accordion.Header>
+            <Accordion.Panel>Third answer</Accordion.Panel>
+          </Accordion.Item>
+        </Accordion>
+      </section>
+      <section
+        data-testid="medium-filled"
+        style={{ minWidth: 0, display: "grid", gap: "var(--spacing-sm)" }}
+      >
+        <h3 style={{ margin: 0, textTransform: "capitalize" }}>filled</h3>
+        <Accordion size="medium" variant="filled">
+          <Accordion.Item>
+            <Accordion.Header>First question</Accordion.Header>
+            <Accordion.Panel>First answer</Accordion.Panel>
+          </Accordion.Item>
+          <Accordion.Item defaultOpen>
+            <Accordion.Header>Second question</Accordion.Header>
+            <Accordion.Panel>Second answer</Accordion.Panel>
+          </Accordion.Item>
+          <Accordion.Item>
+            <Accordion.Header>Third question</Accordion.Header>
+            <Accordion.Panel>Third answer</Accordion.Panel>
+          </Accordion.Item>
+        </Accordion>
+      </section>
+    </div>
+  ),
   parameters: {
     layout: "padded",
     docs: { description: { story: "Compare the three styles using the default size." } },
   },
   play: playComparison,
-};
+});
 
-export const LongContentAndImages: Story = {
+export const LongContentAndImages = meta.story({
   render: () => (
-    <ManagedAccordion>
+    <Accordion>
       <Accordion.Item>
         <Accordion.Header>
           ALongUnbrokenHeaderThatMustWrapAtNarrowWidthsWithoutBeingClippedOrCoveringTheIcon
@@ -417,7 +510,7 @@ export const LongContentAndImages: Story = {
         <Accordion.Header>Other content</Accordion.Header>
         <Accordion.Panel>Other answer</Accordion.Panel>
       </Accordion.Item>
-    </ManagedAccordion>
+    </Accordion>
   ),
   parameters: {
     docs: {
@@ -427,4 +520,4 @@ export const LongContentAndImages: Story = {
       },
     },
   },
-};
+});

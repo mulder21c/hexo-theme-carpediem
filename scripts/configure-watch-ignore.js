@@ -14,15 +14,15 @@ const WATCH_IGNORE_PATTERNS = [
 /**
  * Appends ignore patterns to Hexo theme watcher so AI tool directories
  * do not trigger regeneration during `hexo server`.
- * @param {import('hexo')} hexo - Hexo instance
+ * @param {import('hexo')} hexoInstance - Hexo instance
  * @param {string[]} patterns - Micromatch patterns to ignore
  */
-function appendWatchIgnore(hexo, patterns) {
-  if (!hexo.theme) {
+function appendWatchIgnore(hexoInstance, patterns) {
+  if (!hexoInstance.theme) {
     return;
   }
 
-  const theme = hexo.theme;
+  const theme = hexoInstance.theme;
   const mergedPatterns = new Set([...(theme.ignore || []), ...patterns]);
   theme.ignore = [...mergedPatterns];
 

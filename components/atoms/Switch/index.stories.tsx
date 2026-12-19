@@ -1,8 +1,8 @@
 import dedent from "ts-dedent";
+import preview from "../../../.storybook/preview";
 import Switch from "./index";
-import type { Meta, StoryObj } from "@storybook/react-vite";
 
-const meta: Meta<typeof Switch> = {
+const meta = preview.meta({
   title: "Atoms/Switch",
   component: Switch,
   argTypes: {
@@ -44,6 +44,7 @@ const meta: Meta<typeof Switch> = {
   },
   parameters: {
     docs: {
+      source: { type: "dynamic" },
       description: {
         component: dedent`
         Renders a native switch toggle using a styled \`<input type="checkbox" role="switch">\` element.
@@ -69,34 +70,34 @@ const meta: Meta<typeof Switch> = {
       },
     },
   },
-};
+});
 
-export default meta;
-type Story = StoryObj<typeof Switch>;
-
-export const DefaultOff: Story = {
+export const DefaultOff = meta.story({
+  render: (args) => <Switch {...args} />,
   args: {
     label: "default OFF",
     checked: false,
   },
-};
+});
 
-export const DefaultOn: Story = {
+export const DefaultOn = meta.story({
+  render: (args) => <Switch {...args} />,
   args: {
     label: "default ON",
     checked: true,
   },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
+  render: (args) => <Switch {...args} />,
   args: {
     label: "disabled",
     disabled: true,
     checked: true,
   },
-};
+});
 
-export const SizeVariants: Story = {
+export const SizeVariants = meta.story({
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
       <Switch size="small" label="Small" />
@@ -104,9 +105,9 @@ export const SizeVariants: Story = {
       <Switch size="large" label="Large" />
     </div>
   ),
-};
+});
 
-export const AriaLabelledbyPriority: Story = {
+export const AriaLabelledbyPriority = meta.story({
   render: () => (
     <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
       <span id="external-switch-label">External label text</span>
@@ -124,4 +125,4 @@ export const AriaLabelledbyPriority: Story = {
       },
     },
   },
-};
+});
